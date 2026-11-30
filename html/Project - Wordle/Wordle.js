@@ -16,10 +16,16 @@ const board = document.getElementById("board");
 let correct_word = "posts";
 
 //tutorial Menu
+const MENU_BUTTON = document.getElementById("openmenu");
+MENU_BUTTON.addEventListener("click", openTutorial);
+
 const TUT_MENU = document.getElementById("tutorialdiv");
 const TUT_START = document.getElementById("tutstart");
 
 TUT_START.addEventListener("click", startGame);
+
+//login
+const LOGIN_BUTTON = document.getElementById("login");
 
 //results Menu
 const RES_MENU = document.getElementById("resultsdiv");
@@ -274,6 +280,8 @@ function drawBoard(){
 }
 
 function openTutorial(){
+    //add a continue button so user can continue a current game when this menu is open
+    console.log("open");
     TUT_MENU.style.display = "grid";
 }
 

@@ -9,7 +9,8 @@
     </head>
 
     <body id="body">
-        <div name="title">
+        <div name="title" class="title">
+            <input type="button" value="Open Menu" id="openmenu">
             <h1 class="gamename">Wordle</h1>
         </div>
         <div name="boarddiv">
@@ -73,7 +74,8 @@
                 </p>
 
                 <input type="button" id="tutstart" value="Play" class="menubutton">
-    
+                <a href="login.php" class="login"><h5>login</h5></a>
+                <a href="logout.php" class="logout"><h5>logout</h5></a>
             </div>
         </div>
 
@@ -88,6 +90,10 @@
                 <p id="time">Time Elapsed: 0 s</p>
 
                 <input type="button" id="resstart" value="Play Again" class="menubutton">
+
+                <a href="login.php" class="login">
+                    <h5>login to save your score</h5>
+                </a>
             </div>
         </div>
 

@@ -6,6 +6,11 @@ body{
     justify-items: center;
 }
 
+.title{
+    display: flex;
+    flex-direction: row;
+}
+
 .gamename{
     color: white;
 }
@@ -98,6 +103,7 @@ td{
     border: 2px solid white;
     color: white;
     border-radius: 10px;
+    z-index: 2;
 
 }
 
@@ -113,6 +119,7 @@ td{
     background-color: rgb(30, 30, 30);
     border: 2px solid white;
     border-radius: 10px;
+    z-index: 1;
 }
 
 .container{
@@ -128,4 +135,13 @@ td{
 .theword{
     font-weight: bolder;
     color: darkkhaki;
+}
+
+.login{
+    color: goldenrod;
+}
+
+.logout{
+    display: none;
+    color: goldenrod
 }

@@ -1,10 +1,12 @@
 <?php
-    //SERVER SIDE EW
-    //NEEDS TO READ TEXT FILE AND SEND WORD TO CLIENT SIDE
-    //ALSO VALIDATE IF WORD IS INSIDE WORD LIST
+    
 
     function request_type(){
         //If the request is to get a word
+        if (!isset($_GET['req'])){
+            die("Request type not set");
+        }
+
         if ($_GET['req'] == "word"){
             get_word();
         }
