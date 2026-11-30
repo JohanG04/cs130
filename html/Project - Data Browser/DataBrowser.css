@@ -1,19 +1,24 @@
-
 body{
     display: grid;
     height: 100vh;
-    grid-template-rows: 30px 90%;
+    grid-template-rows: 5ch 90%;
     justify-items: stretch;
     overflow-y: hidden;
-    background-color: whitesmoke;
+    background-color: #79C1CC;
 }
 
 .topbar{
-    background-color: whitesmoke;
+    position: relative;
+    display: flex;
+    flex-direction: row;
+    justify-content: space-around;
 }
 
 .table{
     overflow-y: scroll;
+    border: 2px solid brown;
+    border-radius: 20px;
+    background-color: white;
 }
 
 .objTable{
@@ -24,15 +29,15 @@ body{
 .objTable td{
     width: 300px;
     height: 300px;
-    place-items: center;
-    text-align: center;
 }
 
 /*Object Presentation inside the Table, Td.*/
 .objTableView{
     display: grid;
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
     transform: scale(95%);
     place-items: center;
+    text-align: center;
     height : 95%;
     width : 95%;
     font-size: x-large;
@@ -43,14 +48,28 @@ body{
 /*Animation for hovering over the objects*/
 .objTableView:hover{
     transition: .1s;
-    border: 1px solid brown;
     transform: scale(100%);
 }
 
+.navbutton{
+    width: 30px;
+    height: 30px;
+    border: 1px solid rgb(255, 255, 135);
+    background-color: rgb(255, 255, 135);
+    
+    border-radius: 50%;
+}
+
+.navbutton:hover{
+    transition: .1s;
+    transform: scale(110%);
+    border: 1px solid rgb(185, 185, 60);
+}
+
 /*Object presentation for detailed information, opens when objects in table are clicked*/
-.objectViewOpen{
+.objectViewOpen{    
     display: block;
-    height: 75%;
+    height: 85%;
     width: 50%;
     position:absolute;
     left: 25vw;
@@ -58,10 +77,78 @@ body{
     bottom: 10px;
     right: 10px;
     z-index: 1;
-    background-color: rgb(204, 240, 237);
-    border: 3px solid rgb(184, 235, 230);
+    background-color: beige;
+    border: 3px solid #79C1CC;
     text-align: center;
     border-radius: 10px;
+}
+
+.objectViewLayout{
+    display: grid;
+    place-items: center;
+    grid-template-columns: 30% 20% 20% 30%;
+    height: 95%;
+}
+
+.ovName{
+    display: grid; 
+    grid-template-columns: 30% 70%;
+    place-items: center; 
+    align-content: center;
+    grid-column: 2/4;
+    height: 7ch;
+    padding-left: 5%;
+    padding-right: 5%;
+    border: 2px solid brown;
+    border-radius: 50px;
+}
+
+.favSaying{
+    grid-row: 8/9;
+    grid-column: 1/2;
+    padding-left: 40px;
+    padding-right: 40px;
+    font-size: inherit;
+    text-overflow: clip;
+}
+
+.villagerHouse{
+    grid-row: 3/5;
+    grid-column: 1/2;
+    aspect-ratio: 1/1;
+    max-width: 90%;
+    max-height: 90%;
+
+}
+
+.villagerPicture{
+    grid-row: 5/7;
+    grid-column: 1/2;
+    aspect-ratio: 1/1;
+    max-width: 90%;
+    max-height: 90%;
+    border: 2px solid brown;
+    border-radius: 30px;
+}
+
+.index{
+    grid-row: 8/9;
+    grid-column: 2/4;
+}
+
+.navButtonDiv{
+    grid-row: 9/10;
+    grid-column: 2/4;
+    border-radius: 20px;
+    padding: 3px;
+    background-color: brown;
+}
+
+@media screen and (max-width: 900px) {
+    .objectViewOpen{
+        left: 0%;
+        width: 100%;
+    }
 }
 
 /*Class to not display anything when object view is closed*/

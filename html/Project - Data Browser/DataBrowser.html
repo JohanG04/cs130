@@ -10,15 +10,25 @@
     <body>
         <nav class="topbar">
             <!--User Sorting Methods-->
-            <label>Items Shown:
-                <select>
-                    <option value="10">10</option>
-                    <option value="20">20</option>
-                    <option value="30">30</option>
-                    <option value="40">40</option>
-                </select>
-            </label>
-            <label>Sort By Name: <input type="search"></label>
+            <label>Sort By Name: <input type="search" id="nameSearch"></label>
+            <label>Species: <select id="speciesSelect">
+                <option>All</option>
+            </select></label>
+            <label>Gender: <select id="genderSelect">
+                <option>All</option>
+            </select></label>
+            <label>Personality: <select id="personalitySelect">
+                <option>All</option>
+            </select></label>
+            <label>Hobby: <select id="hobbySelect">
+                <option>All</option>
+            </select></label>
+            <label>BirthMonth: <select id="birthmonthSelect">
+                <option>All</option>
+            </select></label>
+            <label>Version Added: <select id="versionSelect">
+                <option>All</option>
+            </select></label>
         </nav>
         
         <div class="table">
@@ -29,15 +39,33 @@
         </div>
 
         <div class="objectViewClosed" id="objectView"> <!--Should NOT be visible to start. Will display object information individually-->
-            <h1>Object Name</h1> 
-            <p>0/0</p>
-            
-            <div> <!--Buttons-->
-                <input type="button" value="x" id="closeOV">
-                <input type="button" value="<<" id="first">
-                <input type="button" value="<" id="previous">
-                <input type="button" value=">" id="next">
-                <input type="button" value=">>" id="last">
+            <div class="objectViewLayout">
+                <div id="ovName" class="ovName">
+                    <img id="villagerIcon" src="" alt="Villager Icon" style="height: 50px; width: 50px;"> 
+                    <h1 id="villagerName">Object Name</h1>
+                </div>
+                <br>
+                <h3 id="catchphrase" style="grid-column: 2/4;">Catchphrase</h3>
+                <br>
+                <p id="species">Object Species</p>
+                <p id="gender">Object Gender</p>
+                <p id="personality">Object Personality</p>
+                <p id="hobby">Object Hobby</p>
+                <p id="birthday">0/0</p>
+                <p id="favSong">Object Song</p>
+                <p id="favSaying" class="favSaying">Object Saying</p>
+                <img id="villagerPicture" alt="Villager Picture" class="villagerPicture">
+                <img id="villagerHouse" alt="House Picture" class="villagerHouse">
+                
+                <p id="index" class="index">0/0</p>
+                <h5 id="version" style="grid-column: 4; grid-row: 9/10;">Object Version</h5>
+                <div id="navButtonDiv" class="navButtonDiv"> <!--Buttons-->
+                    <input type="button" value="x" id="closeOV" class="navbutton">
+                    <input type="button" value="<<" id="first" class="navbutton">
+                    <input type="button" value="<" id="previous" class="navbutton">
+                    <input type="button" value=">" id="next" class="navbutton">
+                    <input type="button" value=">>" id="last" class="navbutton">
+                </div>
             </div>
         </div>
 

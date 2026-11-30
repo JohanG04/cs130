@@ -1,6 +1,9 @@
 const table_div = document.getElementById('table');
 const obj_table = document.getElementById('objTable');
 
+//filters
+const name_search = document.getElementById("nameSearch");
+
 const object_view = document.getElementById('objectView');
 const first_button = document.getElementById('first');
 const last_button = document.getElementById('last');
@@ -10,6 +13,11 @@ const cell_width = 300;
 const cell_height = 300;
 
 addEventListener('resize', draw_table);
+//name_search.addEventListener('input', get_objects);    //on every letter input
+name_search.addEventListener('change', get_objects); //only when user submits with enter
+
+//Filters
+let req_name = "";
 
 
 class Villager{
@@ -56,11 +64,14 @@ close_object_view_button.addEventListener("click", () => {object_view.className 
 
     CHANGE TO PHP REQUEST
 
-    php should get the objects from the json file on the server(later database)
-    with requested filters applied (name, item amt, sorting), then send back objects
+    php should get the objects from the database
+    with requested filters applied (name, sorting), then send back objects
     to client side as json file.
 **/
 function get_objects(){
+    req_name = name_search.value;
+    //console.log( JSON.stringify(req_name.toLowerCase()));
+
     httpRequest = new XMLHttpRequest();
 
     if (!httpRequest){
@@ -68,18 +79,22 @@ function get_objects(){
         return false;
     }
 
-    httpRequest.onreadystatechange = alertcontent;
-    httpRequest.open('GET', 'data.json');
+    httpRequest.onreadystatechange = alert_objects;
+    httpRequest.open('GET', 'DataBrowser.php?reqname=' + JSON.stringify(req_name.toLowerCase()), false);
     httpRequest.send();
 }
 
 /**alerts user with the content received from the server.**/
-function alertcontent(){
+function alert_objects(){
     try{
         if(httpRequest.readyState === XMLHttpRequest.DONE){
             if (httpRequest.status === 200){
                 //set the objects list to the received JSON list on server
-                objects = JSON.parse(httpRequest.responseText)['objects'];       
+                objects = JSON.parse(httpRequest.responseText)["objects"];
+                console.log(JSON.parse(httpRequest.responseText)["objects"]);
+                if (objects.length != 0){
+                    draw_table();
+                }
             }
             else{
                 alert("A problem occured with the request");
@@ -87,6 +102,7 @@ function alertcontent(){
         }
     }
     catch(e){
+        alert(httpRequest.status);
         alert("Caught Exception: " + e.description);
     }
 }
@@ -96,6 +112,7 @@ function draw_table(){
     //get_objects();
     let len = objects.length;
     let num_cols = Math.floor(window.innerWidth/(cell_width));
+    if (num_cols < 1){num_cols = 1;}
     let num_rows = Math.ceil(len/num_cols);
 
     //console.log(num_cols);
@@ -117,14 +134,16 @@ function draw_table(){
                 //Individual Cells
                 let div = document.createElement('DIV');
                 let label = document.createElement('LABEL');
-                let image = document.createElement('IMG');
+                let icon = document.createElement('IMG');
+                div.setAttribute("id", objects[j + (i * num_cols)].id);
                 div.className = "objTableView"; //set class for css stylesheet
                 div.style.backgroundColor = objects[j + (i * num_cols)].bubble_color;
+                div.style.border = "2px solid " + objects[j + (i * num_cols)].name_color;
                 div.style.color = objects[j + (i * num_cols)].name_color;
-                image.src = "images/NpcIcon/" + objects[j + (i * num_cols)].id + ".png"; //Icon
+                icon.src = "images/NpcIcon/" + objects[j + (i * num_cols)].id + ".png"; //Icon
                 //image.src = "images/NpcPhotos/NpcNml" +  objects[j + (i * num_cols)].id; //image of object 
                 label.innerHTML = "" + (objects[j + (i * num_cols)].name) + "";
-                div.appendChild(image);
+                div.appendChild(icon);
                 div.appendChild(label);
                 td.appendChild(div);
                 //add an event listener for each object, on click, send object id and present the objects data in the viewer
@@ -149,10 +168,28 @@ function viewObject(id){
     if (!(id < objects.length) || id < 0){
         return;
     }
-    childnodes = object_view.children;
 
-    childnodes[0].innerHTML = objects[id].name;
-    childnodes[1].innerHTML = "" + (id + 1) + "/" + objects.length;
+    document.getElementById("ovName").style.borderColor = objects[id].name_color;
+    document.getElementById("ovName").style.backgroundColor = objects[id].bubble_color;
+    document.getElementById("ovName").style.color = objects[id].name_color;
+    
+    document.getElementById("navButtonDiv").style.backgroundColor = objects[id].bubble_color;
+
+    document.getElementById("villagerIcon").src = "images/NpcIcon/" + objects[id].id + ".png";
+    document.getElementById("villagerPicture").src = "images/NpcPhotos/NpcNml" + objects[id].id + ".png";
+    document.getElementById("villagerHouse").src = "images/NpcHouses/" + objects[id].id + ".png";
+    
+    document.getElementById("villagerName").innerHTML = objects[id].name;
+    document.getElementById("catchphrase").innerHTML = "\"" +objects[id].catchphrase + "\"";
+    document.getElementById("favSaying").innerHTML = "\"" + objects[id].favsaying + "\"";
+    document.getElementById("species").innerHTML = "Species: " + objects[id].species;
+    document.getElementById("gender").innerHTML = "Gender: " + objects[id].gender;
+    document.getElementById("personality").innerHTML = "Personality: " + objects[id].personality;
+    document.getElementById("hobby").innerHTML = "Hobby: " + objects[id].hobby;
+    document.getElementById("favSong").innerHTML = "Favorite Song: " + objects[id].favsong;
+    document.getElementById("birthday").innerHTML = "Birthday: " + objects[id].birthday + "/" + objects[id].birthmonth;
+    document.getElementById("index").innerHTML = "" + (id + 1) + "/" + objects.length;
+    document.getElementById("version").innerHTML = "Version Added: " + objects[id].version_added;
 
     //update the next and previous buttons
     document.getElementById('next').replaceWith(document.getElementById('next').cloneNode(true));
@@ -162,9 +199,11 @@ function viewObject(id){
     
     
     object_view.className = "objectViewOpen";    //set class to open for css stylesheet
+    
 }
 
 
 
 //Call draw table function when page is opened
-draw_table();
+
+get_objects();
