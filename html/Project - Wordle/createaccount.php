@@ -40,10 +40,22 @@
             flex-direction: column;
             place-items: center;
             place-content: center;
-            row-gap: 10px;
+            gap: 5px;
             border: 1px solid gray;
             border-radius : 10px;
-            align-content : center;
+        }
+
+        label{
+            font-size: smaller;
+        }
+
+        h6{
+            margin-top: 0px;
+            margin-bottom: 2px;
+        }
+
+        input{
+            font-size: medium;
         }
 
         input:invalid{
@@ -58,9 +70,9 @@
         <h1>Create Account:</h1>
     </header>
     <form action="<?php echo htmlspecialchars($_SERVER["PHP_SELF"])?>" method="post">
-        <label>Username: <input name="username" type="text" value="<?php echo htmlspecialchars($username);?>" required></label>
+        <label>Username (min 8 characters): <br><input name="username" type="text" value="<?php echo htmlspecialchars($username);?>" maxlength="15" minlength="5" required></label>
         <?php if ($usernametaken === true){ echo "<h6>Username already exists</h6>";}?>
-        <label>Password: <input name="password" type="password" required></label>
+        <label>Password (min 8 characters):<br><input name="password" type="password" minlength="5"  required></label>
         <input type="submit" value="submit">
         <?php if ($valid_user === false){ echo "<h6>Username or Password Invalid</h6>";}?>
         <a style="color: goldenrod;" href="wordle.html">
@@ -73,7 +85,7 @@
     //Add User to users database
     function add_user(){
         $db = new mysqli("localhost", "root", "", "wordle");
-
+        
         if ($db->connect_error){
             return false;
         }
@@ -86,7 +98,7 @@
             return false;
         }
 
-        $sql = sprintf("INSERT INTO users VALUES (%s, %s, 0, 0, 0, 0)", $db->real_escape_string($_POST["username"]), password_hash($db->real_escape_string($_POST["password"]), PASSWORD_BCRYPT));
+        $sql = sprintf("INSERT INTO users VALUES ('%s', '%s', 0, 0, 0, 0)", $db->real_escape_string($_POST["username"]), password_hash($db->real_escape_string($_POST["password"]), PASSWORD_BCRYPT));
         $results = $db->query($sql);
 
         $db->close();

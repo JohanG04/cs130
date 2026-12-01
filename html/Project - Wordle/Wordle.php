@@ -7,12 +7,26 @@
             die("Request type not set");
         }
 
-        if ($_GET['req'] == "word"){
+        if ($_GET['req'] === "word"){
             get_word();
         }
         //If the request is to check a word
-        else if ($_GET['req'] == "check"){
+        else if ($_GET['req'] === "check"){
             check_word();
+        }
+        //if request is to get username
+        else if ($_GET['req'] === "user"){
+            if (isset($_COOKIE["username"])){
+                echo json_encode($_COOKIE["username"]);
+                return;
+            }
+            else{
+                return false;
+            }
+        }
+        //request to update the users stats in db
+        else if ($_GET["req"] === "update"){
+            update_user_stats();
         }
     }
 
@@ -43,6 +57,40 @@
 
         echo json_encode($inlist);
     }
+
+    function update_user_stats(){
+        $db = new mysqli("localhost", "root", "", "wordle");
+
+        $game_values = json_decode($_GET['values']);
+
+
+        if ($db->connect_error) {
+            die("Connection Failed: ". $db->connect_error);
+        }
+        if (!isset($_COOKIE['username'])){
+            die('user not signed in');
+        }
+
+        //update the users score in db
+        $sql = sprintf("UPDATE users SET cum_score = cum_score + %d, games_played = games_played + %d,
+                         games_completed = games_completed + %d, time_played = time_played + %f WHERE username = '%s'",
+                          $game_values->score, $game_values->games_played, $game_values->games_completed, $game_values->time_played, $_COOKIE['username']);
+
+        $db->query($sql);
+        $sql = sprintf("SELECT * FROM users WHERE username = '%s'", $_COOKIE['username']);
+        
+        $results = $db->query($sql);
+
+        if ($results->num_rows > 0){
+            $row = $results->fetch_assoc();
+
+            //send the users total stats back
+            echo json_encode(array("cum_score"=>$row['cum_score'], "games_played"=>$row["games_played"], "games_completed"=>$row["games_completed"], "time_played"=>gmdate("H:i:s", $row["time_played"])));
+        }
+
+        $db->close();
+    }
+
     //exit script and return requested object
     request_type();
 ?>

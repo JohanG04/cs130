@@ -142,6 +142,7 @@ document.addEventListener("keydown", function(event){
 });
 
 //gamestate
+let user = "";
 let game_start = false;   //if game has started
 let user_guesses = 0;
 let current_letter = 0;
@@ -150,6 +151,8 @@ let check_guess = false;
 let user_score = 0;
 let start_time = 0.0;
 let end_time = 0.0;
+
+let user_stats = {"cum_score": 0,"games_played": 0,"games_completed": 0 ,"time_played":"00:00:00"};
 
 let timer;
 
@@ -357,17 +360,52 @@ function endGame(won){
         //alert("YOU LOST," + user_score + "POINTS");
         document.getElementById("winlosstext").innerHTML = "Lost!";
     }
+
+    let timeelapsed = Math.floor(end_time - start_time) / 100;
     
     document.getElementById("theword").innerHTML = correct_word;
     document.getElementById("score").innerHTML = "Score: " + user_score + " points";
-    document.getElementById("time").innerHTML = "Time: " + Math.floor(end_time - start_time) / 100 + " seconds";
+    document.getElementById("time").innerHTML = "Time: " + timeelapsed + " seconds";
     resetKeyboard();
     RES_MENU.style.display = "grid";
+
+    updateUser(user_score, 1, 1, timeelapsed);
 }
 
 
 
 //SERVER SIDE FUNCTIONS
+
+//FUNCTION TO UPDATE USER DATABASE
+//updates cumulative score, games played and completed, and time played
+function updateUser(score, gamesplayed, gamescompleted, timeplayed){
+    if (user == ""){
+        //alert("NOT SIGNED IN");
+        return;
+    }
+    
+    httpRequest = new XMLHttpRequest();
+
+    if (!httpRequest){
+        alert("Could not create http request");
+        return false;
+    }
+
+    httpRequest.onreadystatechange = getUpdatedUser;
+    httpRequest.open('GET', "Wordle.php?req=update&values=" + JSON.stringify({"score":score, "games_played":gamesplayed, "games_completed":gamescompleted, "time_played":timeplayed}), true);
+    httpRequest.send();
+}
+
+function getUpdatedUser(){
+    if (httpRequest.readyState === XMLHttpRequest.DONE){
+        if (httpRequest.status === 200){
+            userstats = JSON.parse(httpRequest.responseText);
+            
+            console.log(userstats.time_played);
+            //console.log(typeof(correctzd_word));
+        }
+    }
+}
 
 //FUNCTION TO GET TODAYS WORD FROM SERVER
 //ENSURE THAT THE WORD IS ALL LOWERCASE using toLowerCase();
@@ -406,23 +444,62 @@ function checkWord(userword){
         return false;
     }
 
-    httpRequest.onreadystatechange = checkResult;
+    httpRequest.onreadystatechange = getResult;
     httpRequest.open('GET', "Wordle.php?req=check&word=" + JSON.stringify(userword), false);
     httpRequest.send();
 }
 
-function checkResult(){
+function getResult(){
         if (httpRequest.readyState === XMLHttpRequest.DONE){
         if (httpRequest.status === 200){
             check_guess = JSON.parse(httpRequest.responseText);
-            
+            console.log();
         }
     }
 }
 
+function checkUsername(){
+    //check if user is logged in, if they are, logout option to user
+    httpRequest = new XMLHttpRequest();
+
+    if (!httpRequest){
+        alert("Could not create http request");
+        return false;
+    }
+
+    httpRequest.onreadystatechange = getUser;
+    httpRequest.open('GET', "Wordle.php?req=user");
+    httpRequest.send();
+}
+
+function getUser(){
+        if (httpRequest.readyState === XMLHttpRequest.DONE){
+        if (httpRequest.status === 200){
+            if (httpRequest.responseText){
+                user = JSON.parse(httpRequest.responseText);
+
+                let username = document.getElementById("logged_in_message");
+                let loginprompt = document.getElementsByClassName("login");
+                let logoutprompt = document.getElementById("logout");
+                
+                for (let i = 0; i < loginprompt.length; i++){
+                    loginprompt[i].style.display = "none";
+                }
+
+                logoutprompt.style.display = "block";
+
+                username.innerHTML = "logged in as: " + user;
+
+            }
+        }
+    }
+}
 
 //Draw the board when the window is opened
 //ON START GET TODAYS WORD FROM SERVER (SERVER SIDE)
 
+checkUsername();
+updateUser();
 openTutorial();
+
 //startGame();
