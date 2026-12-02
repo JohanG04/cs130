@@ -24,6 +24,11 @@ const TUT_START = document.getElementById("tutstart");
 
 TUT_START.addEventListener("click", startGame);
 
+//statistics menu
+const STATS_MENU = document.getElementById("statsdiv");
+const STATS_BUTTON = document.getElementById("openstats");
+STATS_BUTTON.addEventListener("click", openStats);
+
 //login
 const LOGIN_BUTTON = document.getElementById("login");
 
@@ -173,7 +178,7 @@ function letterPressed(letter){
 
     current_guess[current_letter] = letter;
     current_letter += 1;
-    console.log(current_guess.toString());
+    //console.log(current_guess.toString());
 }
 
 //Delete letter from guess when user presses BACKSPACE
@@ -191,6 +196,7 @@ function backspacePressed(){
     current_letter_object.innerHTML = "";
 }
 
+/*GAME*/
 //Submit guess when user presses the ENTER button
 function submitGuess(){
     //CHECK IF WORD IS IN WORD LIST (SERVER SIDE)
@@ -282,12 +288,6 @@ function drawBoard(){
 
 }
 
-function openTutorial(){
-    //add a continue button so user can continue a current game when this menu is open
-    console.log("open");
-    TUT_MENU.style.display = "grid";
-}
-
 function startGame(){
     TUT_MENU.style.display = "none";
     RES_MENU.style.display = "none";
@@ -300,6 +300,7 @@ function startGame(){
     user_score = 0;
     start_time = 0.0;
     end_time = 0.0;
+    updateUser(0,1,0,0);
     requestWord();  //make a request to server for the word
     drawBoard();
 
@@ -307,7 +308,35 @@ function startGame(){
     game_start = true;
 }
 
-//END GAME FUNCTIONS
+/*MENUS*/
+function openTutorial(){
+    //add a continue button so user can continue a current game when this menu is open
+    TUT_MENU.style.display = "flex";
+    STATS_MENU.style.display = "none";
+}
+
+function openStats(){
+    TUT_MENU.style.display = "none";
+    STATS_MENU.style.display = "flex";
+
+    if (user == ''){
+        return;
+    }
+
+    //console.log(JSON.stringify(user_stats));
+
+    document.getElementById("usertable_username").innerHTML = user;
+    document.getElementById("usertable_score").innerHTML = user_stats.cum_score;
+    document.getElementById("usertable_gamesplayed").innerHTML = user_stats.games_played;
+    document.getElementById("usertable_gamescompleted").innerHTML = user_stats.games_completed;
+    document.getElementById("usertable_timeplayed").innerHTML = user_stats.time_played;
+
+    
+
+    
+}
+
+/*END GAME FUNCTIONS*/
 
 //reset the on screen keyboard
 function resetKeyboard(){
@@ -369,12 +398,12 @@ function endGame(won){
     resetKeyboard();
     RES_MENU.style.display = "grid";
 
-    updateUser(user_score, 1, 1, timeelapsed);
+    updateUser(user_score, 0, 1, timeelapsed);
 }
 
 
 
-//SERVER SIDE FUNCTIONS
+/*SERVER SIDE FUNCTIONS*/
 
 //FUNCTION TO UPDATE USER DATABASE
 //updates cumulative score, games played and completed, and time played
@@ -384,25 +413,23 @@ function updateUser(score, gamesplayed, gamescompleted, timeplayed){
         return;
     }
     
-    httpRequest = new XMLHttpRequest();
+    userHttpRequest = new XMLHttpRequest();
 
-    if (!httpRequest){
-        alert("Could not create http request");
+    if (!userHttpRequest){
+        alert("Could not create Http request");
         return false;
     }
 
-    httpRequest.onreadystatechange = getUpdatedUser;
-    httpRequest.open('GET', "Wordle.php?req=update&values=" + JSON.stringify({"score":score, "games_played":gamesplayed, "games_completed":gamescompleted, "time_played":timeplayed}), true);
-    httpRequest.send();
+    userHttpRequest.onreadystatechange = getUpdatedUser;
+    userHttpRequest.open('GET', "Wordle.php?req=update&values=" + JSON.stringify({"score":score, "games_played":gamesplayed, "games_completed":gamescompleted, "time_played":timeplayed}), true);
+    userHttpRequest.send();
 }
 
 function getUpdatedUser(){
-    if (httpRequest.readyState === XMLHttpRequest.DONE){
-        if (httpRequest.status === 200){
-            userstats = JSON.parse(httpRequest.responseText);
-            
-            console.log(userstats.time_played);
-            //console.log(typeof(correctzd_word));
+    if (userHttpRequest.readyState === XMLHttpRequest.DONE){
+        if (userHttpRequest.status === 200){
+            user_stats = JSON.parse(userHttpRequest.responseText);
+            //console.log((JSON.stringify(user_stats)));
         }
     }
 }
@@ -410,73 +437,69 @@ function getUpdatedUser(){
 //FUNCTION TO GET TODAYS WORD FROM SERVER
 //ENSURE THAT THE WORD IS ALL LOWERCASE using toLowerCase();
 function requestWord(){
-    //create XML http request for word. Choose randomly word using php
-    httpRequest = new XMLHttpRequest();
+    //create XML Http request for word. Choose randomly word using php
+    wordHttpRequest = new XMLHttpRequest();
 
-    if (!httpRequest){
-        alert("Could not create http request");
+    if (!wordHttpRequest){
+        alert("Could not create Http request");
         return false;
     }
 
-    httpRequest.onreadystatechange = getWord;
-    httpRequest.open('GET', "Wordle.php?req=word", true);
-    httpRequest.send();
+    wordHttpRequest.onreadystatechange = getWord;
+    wordHttpRequest.open('GET', "Wordle.php?req=word", true);
+    wordHttpRequest.send();
 }
 
 function getWord(){
-    if (httpRequest.readyState === XMLHttpRequest.DONE){
-        if (httpRequest.status === 200){
-            correct_word = JSON.parse(httpRequest.responseText);
-            for (i in correct_word){
-                console.log(correct_word[i]);
-            }
+    if (wordHttpRequest.readyState === XMLHttpRequest.DONE){
+        if (wordHttpRequest.status === 200){
+            correct_word = JSON.parse(wordHttpRequest.responseText);
             //console.log(typeof(correct_word));
         }
     }
 }
 
 function checkWord(userword){
-    //create XML http request for checking word. Return true if it is in word list. false if not
-    httpRequest = new XMLHttpRequest();
+    //create XML Http request for checking word. Return true if it is in word list. false if not
+    checkHttpRequest = new XMLHttpRequest();
 
-    if (!httpRequest){
-        alert("Could not create http request");
+    if (!checkHttpRequest){
+        alert("Could not create Http request");
         return false;
     }
 
-    httpRequest.onreadystatechange = getResult;
-    httpRequest.open('GET', "Wordle.php?req=check&word=" + JSON.stringify(userword), false);
-    httpRequest.send();
+    checkHttpRequest.onreadystatechange = getResult;
+    checkHttpRequest.open('GET', "Wordle.php?req=check&word=" + JSON.stringify(userword), false);
+    checkHttpRequest.send();
 }
 
 function getResult(){
-        if (httpRequest.readyState === XMLHttpRequest.DONE){
-        if (httpRequest.status === 200){
-            check_guess = JSON.parse(httpRequest.responseText);
-            console.log();
+        if (checkHttpRequest.readyState === XMLHttpRequest.DONE){
+        if (checkHttpRequest.status === 200){
+            check_guess = JSON.parse(checkHttpRequest.responseText);
         }
     }
 }
 
 function checkUsername(){
     //check if user is logged in, if they are, logout option to user
-    httpRequest = new XMLHttpRequest();
+    usernameHttpRequest = new XMLHttpRequest();
 
-    if (!httpRequest){
-        alert("Could not create http request");
+    if (!usernameHttpRequest){
+        alert("Could not create Http request");
         return false;
     }
 
-    httpRequest.onreadystatechange = getUser;
-    httpRequest.open('GET', "Wordle.php?req=user");
-    httpRequest.send();
+    usernameHttpRequest.onreadystatechange = getUser;
+    usernameHttpRequest.open('GET', "Wordle.php?req=user", false);
+    usernameHttpRequest.send();
 }
 
 function getUser(){
-        if (httpRequest.readyState === XMLHttpRequest.DONE){
-        if (httpRequest.status === 200){
-            if (httpRequest.responseText){
-                user = JSON.parse(httpRequest.responseText);
+        if (usernameHttpRequest.readyState === XMLHttpRequest.DONE){
+        if (usernameHttpRequest.status === 200){
+            if (usernameHttpRequest.responseText){
+                user = JSON.parse(usernameHttpRequest.responseText);
 
                 let username = document.getElementById("logged_in_message");
                 let loginprompt = document.getElementsByClassName("login");
@@ -495,11 +518,10 @@ function getUser(){
     }
 }
 
-//Draw the board when the window is opened
-//ON START GET TODAYS WORD FROM SERVER (SERVER SIDE)
 
+//Check if username is set, and get username if it is
+//Then Update User_Stats array if the user is signed in
+//Open tutorial with play button to begin game
 checkUsername();
-updateUser();
+updateUser(0,0,0,0);
 openTutorial();
-
-//startGame();

@@ -114,9 +114,12 @@ td{
 
 /*Results*/
 .results{
+    display: flex;
+    flex-direction: column;
     position: relative;
     text-align: center;
-    place-content: center;
+    place-items: center;
+    justify-content: center;
     width: 500px;
     height: 700px;
     color: white;
@@ -134,6 +137,23 @@ td{
     width: 100vw;
     height: 95vh;
     justify-content: center;
+}
+
+.statstables{
+    display: flex;
+    overflow: hidden;
+    place-items: center;
+    width: 75%;
+}
+
+.statstables table{
+    flex-shrink: 0;
+    height: 100%;
+    width: 100%;
+}
+
+.statstables tr:nth-child(even){
+    background-color: rgb(25, 25, 25);
 }
 
 .theword{

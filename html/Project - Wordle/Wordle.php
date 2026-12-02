@@ -81,14 +81,22 @@
         
         $results = $db->query($sql);
 
+        $cum_score = 0;
+        $games_played = 0;
+        $games_completed = 0;
+        $time_played = 0;
+
         if ($results->num_rows > 0){
             $row = $results->fetch_assoc();
-
             //send the users total stats back
             echo json_encode(array("cum_score"=>$row['cum_score'], "games_played"=>$row["games_played"], "games_completed"=>$row["games_completed"], "time_played"=>gmdate("H:i:s", $row["time_played"])));
+            $db->close();
+            return;
         }
-
+            
         $db->close();
+        echo json_encode(array("cum_score"=>$cum_score, "games_played"=>$games_played, "games_completed"=>$games_completed, "time_played"=>gmdate("H:i:s", $time_played)));
+
     }
 
     //exit script and return requested object
