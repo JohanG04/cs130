@@ -1,8 +1,20 @@
+/**
+ * TODO:
+ *  -Add sorting options
+ *  -Insert new Villager into database
+ *  -Upload Images and save to server
+ *  -Edit Existing Villagers
+ *  -Delete Object from database
+ */
+
 const table_div = document.getElementById('table');
 const obj_table = document.getElementById('objTable');
 
 //filters
+const MONTHS = ["January", "Febuary", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const name_search = document.getElementById("nameSearch");
+const SORT_FILTER = document.getElementById("sort_by");
+SORT_FILTER.addEventListener('change', () => {sortObjects(); draw_table();});
 
 const object_view = document.getElementById('objectView');
 const first_button = document.getElementById('first');
@@ -16,8 +28,30 @@ addEventListener('resize', draw_table);
 //name_search.addEventListener('input', get_objects);    //on every letter input
 name_search.addEventListener('change', get_objects); //only when user submits with enter
 
+//SORTING SELECTION
+const SPECIES_SELECT = document.getElementById("speciesSelect");
+const GENDER_SELECT = document.getElementById("genderSelect");
+const PERSONALITY_SELECT = document.getElementById("personalitySelect");
+const HOBBY_SELECT = document.getElementById("hobbySelect");
+const BIRTHMONTH_SELECT = document.getElementById("birthmonthSelect");
+const VERSION_SELECT = document.getElementById("versionSelect");
+const RESET_FILTERS = document.getElementById("resetFiltersButton");
+SPECIES_SELECT.addEventListener('change', get_objects);
+GENDER_SELECT.addEventListener('change', get_objects);
+PERSONALITY_SELECT.addEventListener('change', get_objects);
+HOBBY_SELECT.addEventListener('change', get_objects);
+BIRTHMONTH_SELECT.addEventListener('change', get_objects);
+VERSION_SELECT.addEventListener('change', get_objects);
+RESET_FILTERS.addEventListener('click', resetSort);
+
 //Filters
 let req_name = "";
+let req_species = "All";
+let req_gender = "All";
+let req_personality = "All";
+let req_hobby = "All";
+let req_birthmonth = "All";
+let req_version = "All";
 
 
 class Villager{
@@ -45,8 +79,14 @@ class Villager{
     }
 }
 
-//1.0.0, #848484, #ffffff, cat06, Q8Qds8CMWMnXTGbqf
+//Arrays storing information retrieved from server
 
+species = [];
+genders = [];
+personalities = [];
+hobbies = [];
+birthmonths = [];
+versions = [];
 objects = [
     new Villager("Punchy", "cat06", "Cat", "Male", "Lazy", "Play", 4, 11, "mrmpht", "Forest Life", "There's always more fish in the sea!", "Simple", "Simple", "Blue", "Aqua", 1.0, "#848484", "#ffffff", 0),
     new Villager("Molly", "duk16", "Duck", "Female", "Normal", "Nature", 3, 7, "quackidee", "K.K. Ballad", "Like water off a duck's back.", "Cute", "Simple", "Yellow", "Pink", 1.0, "#fffce9", "#e8b010", 0)
@@ -57,19 +97,15 @@ first_button.addEventListener("click", () => viewObject(0));    //view object in
 last_button.addEventListener("click", () => viewObject(objects.length - 1));    //view object in last position of object array
 close_object_view_button.addEventListener("click", () => {object_view.className = "objectViewClosed"}); //close object view window by setting display type to none
 
-/**
-    Get objects and fill the array of current objects
-    Makes a http GET request for json file data.json
-    Asks for certain number of items to receive, as well as sorted
-
-    CHANGE TO PHP REQUEST
-
-    php should get the objects from the database
-    with requested filters applied (name, sorting), then send back objects
-    to client side as json file.
-**/
+/**SERVER SIDE REQUESTS**/
 function get_objects(){
     req_name = name_search.value;
+    req_species = SPECIES_SELECT.value;
+    req_gender = GENDER_SELECT.value;
+    req_personality = PERSONALITY_SELECT.value;
+    req_hobby = HOBBY_SELECT.value;
+    req_birthmonth = BIRTHMONTH_SELECT.value;
+    req_version = VERSION_SELECT.value;
     //console.log( JSON.stringify(req_name.toLowerCase()));
 
     httpRequest = new XMLHttpRequest();
@@ -80,21 +116,30 @@ function get_objects(){
     }
 
     httpRequest.onreadystatechange = alert_objects;
-    httpRequest.open('GET', 'DataBrowser.php?reqname=' + JSON.stringify(req_name.toLowerCase()), false);
+    httpRequest.open('GET', 'DataBrowser.php?reqname=' + JSON.stringify(req_name.toLowerCase()) + '&reqspecies=' + JSON.stringify(req_species) + '&reqgender=' + JSON.stringify(req_gender)
+                     + '&reqpersonality=' + JSON.stringify(req_personality) + '&reqhobby=' + JSON.stringify(req_hobby) + '&reqbirthmonth=' + JSON.stringify(req_birthmonth)
+                     + '&reqversion=' + JSON.stringify(req_version), false);
     httpRequest.send();
 }
 
-/**alerts user with the content received from the server.**/
+//alerts user with the content received from the server.
 function alert_objects(){
     try{
         if(httpRequest.readyState === XMLHttpRequest.DONE){
             if (httpRequest.status === 200){
                 //set the objects list to the received JSON list on server
                 objects = JSON.parse(httpRequest.responseText)["objects"];
-                console.log(JSON.parse(httpRequest.responseText)["objects"]);
-                if (objects.length != 0){
-                    draw_table();
-                }
+                species = JSON.parse(httpRequest.responseText)["species"];
+                genders = JSON.parse(httpRequest.responseText)["genders"];
+                personalities = JSON.parse(httpRequest.responseText)["personalities"];
+                hobbies = JSON.parse(httpRequest.responseText)["hobbies"];
+                birthmonths = JSON.parse(httpRequest.responseText)["birthmonths"];
+                versions = JSON.parse(httpRequest.responseText)["versions"];
+                //console.log(JSON.parse(httpRequest.responseText)["objects"]);
+                
+                sortObjects();
+                draw_table();
+                updateSort();
             }
             else{
                 alert("A problem occured with the request");
@@ -107,6 +152,7 @@ function alert_objects(){
     }
 }
 
+/** TABLE MANAGEMENT **/
 /** Function to dynamically change amount of rows and columns for a table to account for different window sizes.**/
 function draw_table(){
     //get_objects();
@@ -156,12 +202,87 @@ function draw_table(){
     }
 
     obj_table.appendChild(new_table);
-
     /*
     for (let i = 0; i < len; i++){
         console.log(objects[i].name);
     }*/
 
+}
+
+//Called after retreiving data from server side, Updates Sorting Options with retrieved values
+function updateSort(){
+    SPECIES_SELECT.innerHTML = "<option>All</option>";
+    GENDER_SELECT.innerHTML = "<option>All</option>";
+    PERSONALITY_SELECT.innerHTML = "<option>All</option>";
+    HOBBY_SELECT.innerHTML = "<option>All</option>";
+    BIRTHMONTH_SELECT.innerHTML = "<option>All</option>";
+    VERSION_SELECT.innerHTML = "<option>All</option>";
+
+    for(let i = 0 ; i < species.length; i++){
+        let option = document.createElement("OPTION");
+        option.innerHTML = species[i];
+        SPECIES_SELECT.appendChild(option);
+    }
+    for(let i = 0 ; i < genders.length; i++){
+        let option = document.createElement("OPTION");
+        option.innerHTML = genders[i];
+        GENDER_SELECT.appendChild(option);
+    }
+    for(let i = 0 ; i < personalities.length; i++){
+        let option = document.createElement("OPTION");
+        option.innerHTML = personalities[i];
+        PERSONALITY_SELECT.appendChild(option);
+    }
+    for(let i = 0 ; i < hobbies.length; i++){
+        let option = document.createElement("OPTION");
+        option.innerHTML = hobbies[i];
+        HOBBY_SELECT.appendChild(option);
+    }
+    for(let i = 0 ; i < birthmonths.length; i++){
+        let option = document.createElement("OPTION");
+        option.innerHTML = MONTHS[birthmonths[i] - 1];
+        option.value = birthmonths[i];
+        BIRTHMONTH_SELECT.appendChild(option);
+    }
+    for(let i = 0 ; i < versions.length; i++){
+        let option = document.createElement("OPTION");
+        option.innerHTML = versions[i];
+        VERSION_SELECT.appendChild(option);
+    }
+
+
+
+    SPECIES_SELECT.value = req_species;
+    GENDER_SELECT.value = req_gender;
+    PERSONALITY_SELECT.value = req_personality;
+    HOBBY_SELECT.value = req_hobby;
+    BIRTHMONTH_SELECT.value = req_birthmonth;
+    VERSION_SELECT.value = req_version;
+}
+
+function sortObjects(){
+    if(SORT_FILTER.value == "--" || objects.length < 1){
+        objects.sort((a,b)=> a.id > b.id);
+    }
+    else if (SORT_FILTER.value == "^"){
+        //sort alphabetically, ascending
+        objects.sort((a, b) =>  a.name > b.name)
+    }
+    else{
+        objects.sort((a, b) =>  a.name < b.name)
+    }
+
+}
+
+function resetSort(){
+    name_search.value = "";
+    SPECIES_SELECT.value = "All";
+    GENDER_SELECT.value = "All";
+    PERSONALITY_SELECT.value = "All";
+    HOBBY_SELECT.value = "All";
+    BIRTHMONTH_SELECT.value = "All";
+    VERSION_SELECT.value = "All";
+    get_objects();
 }
 
 function viewObject(id){
@@ -187,7 +308,7 @@ function viewObject(id){
     document.getElementById("personality").innerHTML = "Personality: " + objects[id].personality;
     document.getElementById("hobby").innerHTML = "Hobby: " + objects[id].hobby;
     document.getElementById("favSong").innerHTML = "Favorite Song: " + objects[id].favsong;
-    document.getElementById("birthday").innerHTML = "Birthday: " + objects[id].birthday + "/" + objects[id].birthmonth;
+    document.getElementById("birthday").innerHTML = "Birthday: " + objects[id].birthmonth + "/" + objects[id].birthday;
     document.getElementById("index").innerHTML = "" + (id + 1) + "/" + objects.length;
     document.getElementById("version").innerHTML = "Version Added: " + objects[id].version_added;
 
@@ -207,3 +328,4 @@ function viewObject(id){
 //Call draw table function when page is opened
 
 get_objects();
+updateSort();

@@ -10,7 +10,7 @@
     <body>
         <nav class="topbar">
             <!--User Sorting Methods-->
-            <label>Sort By Name: <input type="search" id="nameSearch"></label>
+            <label>Sort By Name: <input type="search" id="nameSearch"><select id="sort_by"><option>--</option><option>^</option><option>v</option></select></label>
             <label>Species: <select id="speciesSelect">
                 <option>All</option>
             </select></label>
@@ -25,10 +25,27 @@
             </select></label>
             <label>BirthMonth: <select id="birthmonthSelect">
                 <option>All</option>
+                <option value="1">January</option>
+                <option value="2">Febuary</option>
+                <option value="3">March</option>
+                <option value="4">April</option>
+                <option value="5">May</option>
+                <option value="6">June</option>
+                <option value="7">July</option>
+                <option value="8">August</option>
+                <option value="9">September</option>
+                <option value="10">October</option>
+                <option value="11">November</option>
+                <option value="12">December</option>
             </select></label>
             <label>Version Added: <select id="versionSelect">
                 <option>All</option>
             </select></label>
+            <!--RESET all filter back to default values: ALL-->
+            <input type="button" value="RESET" id="resetFiltersButton">
+
+            <!--Button, change to Edit button when signed in to edit-->
+            <input type="button" value="Sign In">
         </nav>
         
         <div class="table">

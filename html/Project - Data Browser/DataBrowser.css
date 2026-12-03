@@ -1,7 +1,7 @@
 body{
     display: grid;
     height: 100vh;
-    grid-template-rows: 5ch 90%;
+    grid-template-rows: 7ch 90%;
     justify-items: stretch;
     overflow-y: hidden;
     background-color: #79C1CC;
@@ -10,7 +10,9 @@ body{
 .topbar{
     position: relative;
     display: flex;
+    flex-wrap:wrap;
     flex-direction: row;
+    place-content: center;
     justify-content: space-around;
 }
 
@@ -90,6 +92,11 @@ body{
     height: 95%;
 }
 
+.objectViewLayout p{
+    padding: 10px;
+    font-size: large;
+}
+
 .ovName{
     display: grid; 
     grid-template-columns: 30% 70%;
@@ -145,6 +152,9 @@ body{
 }
 
 @media screen and (max-width: 900px) {
+    body{
+        grid-template-rows: 10ch 90%;
+    }
     .objectViewOpen{
         left: 0%;
         width: 100%;
