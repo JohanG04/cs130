@@ -140,16 +140,21 @@ td{
 }
 
 .statstables{
-    display: flex;
+    display: grid;
+    grid-template-columns: 100% 100%;
     overflow: hidden;
     place-items: center;
     width: 75%;
 }
 
 .statstables table{
-    flex-shrink: 0;
     height: 100%;
     width: 100%;
+    grid-row: 1;
+}
+
+.globaltable{
+    font-size: small;
 }
 
 .statstables tr:nth-child(even){

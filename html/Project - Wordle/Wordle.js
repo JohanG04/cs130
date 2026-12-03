@@ -27,6 +27,10 @@ TUT_START.addEventListener("click", startGame);
 //statistics menu
 const STATS_MENU = document.getElementById("statsdiv");
 const STATS_BUTTON = document.getElementById("openstats");
+const STATS_TYPE = document.getElementById("stat_type");
+const STATS_SORT_TYPE = document.getElementById("globaltable_sort");
+STATS_TYPE.addEventListener("change", openStats);
+STATS_SORT_TYPE.addEventListener("change", () => {reqGlobalStats(STATS_SORT_TYPE.value); displayGlobalStats();});
 STATS_BUTTON.addEventListener("click", openStats);
 
 //login
@@ -157,7 +161,10 @@ let user_score = 0;
 let start_time = 0.0;
 let end_time = 0.0;
 
+//contains user statistics received from server
 let user_stats = {"cum_score": 0,"games_played": 0,"games_completed": 0 ,"time_played":"00:00:00"};
+//contains a number of user statistics from server
+let global_stats = [{"cum_score": 0,"games_played": 0,"games_completed": 0 ,"time_played":"00:00:00"}];
 
 let timer;
 
@@ -319,6 +326,63 @@ function openStats(){
     TUT_MENU.style.display = "none";
     STATS_MENU.style.display = "flex";
 
+    let stats_menu_type = STATS_TYPE.value;
+
+    //console.log(stats_menu_type);
+
+    if (stats_menu_type == "Global"){
+        //reqGlobalStats(STATS_SORT_TYPE.value);
+        document.getElementById("globaltable").style.gridColumn = "1/2";
+        document.getElementById("usertable").style.gridColumn = "2/3";
+    }
+    else{
+        document.getElementById("globaltable").style.gridColumn = "2/3";
+        document.getElementById("usertable").style.gridColumn = "1/2";
+    }
+
+    
+    displayGlobalStats();
+    displayUserStats();
+
+}
+
+function displayGlobalStats(){
+    if (global_stats.length < 1){
+        return;
+    }
+
+    let globalTable = document.getElementById("globaltable");
+    globalTable.innerHTML = "";
+
+    //console.log(JSON.stringify(global_stats));
+    for (let i = 0; i < global_stats.length; i ++){
+        let tr = document.createElement("TR");
+        let current_user = global_stats[i];
+        //console.log(JSON.stringify(current_user));
+        let usernametd = document.createElement("TD");
+        let scoretd = document.createElement("TD");
+        let gamesplayedtd = document.createElement("TD");
+        let gamescompletedtd = document.createElement("TD");
+        let timeplayedtd = document.createElement("TD");
+
+        usernametd.innerHTML = current_user.username;
+        scoretd.innerHTML = current_user.cum_score;
+        gamesplayedtd.innerHTML = current_user.games_played;
+        gamescompletedtd.innerHTML = current_user.games_completed;
+        timeplayedtd.innerHTML = current_user.time_played;
+
+        tr.appendChild(usernametd);
+        tr.appendChild(scoretd);
+        tr.appendChild(gamesplayedtd);
+        tr.appendChild(gamescompletedtd);
+        tr.appendChild(timeplayedtd);
+        
+        globalTable.appendChild(tr);
+    }
+
+}
+
+function displayUserStats(){
     if (user == ''){
         return;
     }
@@ -330,10 +394,6 @@ function openStats(){
     document.getElementById("usertable_gamesplayed").innerHTML = user_stats.games_played;
     document.getElementById("usertable_gamescompleted").innerHTML = user_stats.games_completed;
     document.getElementById("usertable_timeplayed").innerHTML = user_stats.time_played;
-
-    
-
-    
 }
 
 /*END GAME FUNCTIONS*/
@@ -407,6 +467,35 @@ function endGame(won){
 
 //FUNCTION TO UPDATE USER DATABASE
 //updates cumulative score, games played and completed, and time played
+
+//REQUEST GLOBAL STATISTICS
+function reqGlobalStats(sorttype){
+    globalstatsHttpRequest = new XMLHttpRequest();
+
+    if (!globalstatsHttpRequest){
+        alert("Could not create Http request");
+        return false;
+    }
+
+    globalstatsHttpRequest.onreadystatechange = getGlobalStats;
+    globalstatsHttpRequest.open('GET', "Wordle.php?req=global&sort=" + JSON.stringify(sorttype), false);
+    globalstatsHttpRequest.send();
+}
+
+function getGlobalStats(){
+    if (globalstatsHttpRequest.readyState === XMLHttpRequest.DONE){
+        if (globalstatsHttpRequest.status === 200){
+            global_stats = JSON.parse(globalstatsHttpRequest.responseText);
+            //console.log(globalstatsHttpRequest.responseText);
+            //for (let i = 0; i < global_stats.length; i++){
+            //    console.log(global_stats[i].username);
+            //}
+            //console.log((JSON.stringify(global_stats)));
+        }
+    }
+}
+
+
 function updateUser(score, gamesplayed, gamescompleted, timeplayed){
     if (user == ""){
         //alert("NOT SIGNED IN");
@@ -524,4 +613,5 @@ function getUser(){
 //Open tutorial with play button to begin game
 checkUsername();
 updateUser(0,0,0,0);
+reqGlobalStats(STATS_SORT_TYPE.value);
 openTutorial();

@@ -28,6 +28,9 @@
         else if ($_GET["req"] === "update"){
             update_user_stats();
         }
+        else if ($_GET["req"] === "global"){
+            get_global_stats();
+        }
     }
 
     function get_word(){
@@ -96,6 +99,32 @@
             
         $db->close();
         echo json_encode(array("cum_score"=>$cum_score, "games_played"=>$games_played, "games_completed"=>$games_completed, "time_played"=>gmdate("H:i:s", $time_played)));
+
+    }
+
+    function get_global_stats(){
+        $userarr = [];
+        $curr = 0;
+        $db = new mysqli("localhost", "root", "", "wordle");
+        $sortby = "cum_score";
+
+        if (isset($_GET["sort"])){
+            $sortby = $db->real_escape_string(json_decode($_GET["sort"]));
+        }
+
+        if ($db->connect_error) {
+            die("Connection Failed: ". $db->connect_error);
+        }
+
+        $sql = sprintf("SELECT username, cum_score, games_played, games_completed, time_played FROM users ORDER BY %s DESC LIMIT 10", $sortby);
+
+        $results = $db->query($sql);
+
+        while ($row = $results->fetch_assoc()) {
+            $userarr[$curr] = array("username"=>$row["username"], "cum_score"=>$row["cum_score"], "games_played"=>$row["games_played"], "games_completed"=>$row["games_completed"], "time_played"=>gmdate("H:i:s", $row["time_played"]));
+            $curr ++;
+        }
+        echo json_encode($userarr);
 
     }
 

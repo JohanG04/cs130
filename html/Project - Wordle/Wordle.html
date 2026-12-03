@@ -102,8 +102,12 @@
         </div>
 
         <div id="statsdiv" class="container">
-            <div class="results">
-                <h2>User Stats</h2>
+            <div class="results" style="gap: 5px;">
+                <h2>Stats</h2>
+                <select id="stat_type" class="menubutton">
+                    <option>User</option>
+                    <option>Global</option>
+                </select>
                 <div id="statstables" class="statstables">
                     <table id="usertable">
                         <thead>
@@ -136,30 +140,32 @@
                             </tr>
                         </tbody>
                     </table>
-                    <table id="globaltable">
+                    <table class="globaltable">
                         <thead>
-                            <td></td>
+                            <tr>
+                                <td colspan="5 ">Sort By: <select class="menubutton" id="globaltable_sort">
+                                    <option value="cum_score" selected>score</option>
+                                    <option value="games_played">games played</option>
+                                    <option value="games_completed">games completed</option>
+                                    <option value="time_played">time played</option>
+                                </select></td>
+                            </tr>
+                            <tr>
+                                <td>Username</td>
+                                <td>Cumulative Score</td>
+                                <td>Games Played</td>
+                                <td>Games Completed</td>
+                                <td>Time Played</td>
+                                
+                            </tr>
                         </thead>
-                        <tbody>
+                        <tbody id="globaltable">
                             <tr>
-                                <td>
-                                    Cumulative Score: <p id="usertable_score">--</p>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    Games Played: <p id="usertable_gamesplayed">--</p>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    Games Completed: <p id="usertable_gamescompleted">--</p>
-                                </td>
-                            </tr>
-                            <tr>
-                                <td>
-                                    Total Time Played: <p id="usertable_timeplayed">--</p>
-                                </td>
+                                <td>Username</td>
+                                <td>Cumulative Score</td>
+                                <td>Games Played</td>
+                                <td>Games Completed</td>
+                                <td>Time Played</td>
                             </tr>
                         </tbody>    
                     </table>
