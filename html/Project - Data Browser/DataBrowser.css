@@ -75,7 +75,7 @@ body{
     width: 50%;
     position:absolute;
     left: 25vw;
-    top: 50px;
+    top: 9ch;
     bottom: 10px;
     right: 10px;
     z-index: 1;
@@ -85,11 +85,30 @@ body{
     border-radius: 10px;
 }
 
+.closebutton{
+    display: grid;
+    place-self: start end;
+    height: 40px;
+    width: 40px;
+    font-size: medium;
+    background-color: rgb(255, 255, 135);
+    border-color: #79C1CC;
+    border-radius: 50%;
+}
+
+.closebutton:hover{
+    transition: .1s linear;
+    transform: scale(140%);
+}
+
+
 .objectViewLayout{
     display: grid;
     place-items: center;
+    margin-top: -2ch;
+    margin-right: -2ch;
     grid-template-columns: 30% 20% 20% 30%;
-    height: 95%;
+    height: 100%;
 }
 
 .objectViewLayout p{
@@ -100,8 +119,9 @@ body{
 .ovName{
     display: grid; 
     grid-template-columns: 30% 70%;
+    grid-template-rows: 100% 0%;
     place-items: center; 
-    align-content: center;
+    align-content:center;
     grid-column: 2/4;
     height: 7ch;
     padding-left: 5%;
@@ -116,7 +136,10 @@ body{
     padding-left: 40px;
     padding-right: 40px;
     font-size: inherit;
-    text-overflow: clip;
+    text-overflow:clip;
+    max-height: 4ch;
+    overflow-y: scroll;
+    scrollbar-width: thin;
 }
 
 .villagerHouse{
@@ -151,11 +174,25 @@ body{
     background-color: brown;
 }
 
+.submitEditsButton{
+    display: none;
+}
+
+.editButton{
+    display: inline;
+}
+
+input:invalid{
+    border: 2px solid red;
+    border-radius: 10px;
+}
+
 @media screen and (max-width: 900px) {
     body{
         grid-template-rows: 10ch 90%;
     }
     .objectViewOpen{
+        top: 13ch;
         left: 0%;
         width: 100%;
     }
@@ -163,5 +200,9 @@ body{
 
 /*Class to not display anything when object view is closed*/
 .objectViewClosed{
+    display: none;
+}
+
+.editObjectField{
     display: none;
 }

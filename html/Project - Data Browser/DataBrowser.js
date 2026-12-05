@@ -152,6 +152,11 @@ function alert_objects(){
     }
 }
 
+/**Function to insert object to the Database using XMLhttprequest*/
+function insertObject(){
+
+}
+
 /** TABLE MANAGEMENT **/
 /** Function to dynamically change amount of rows and columns for a table to account for different window sizes.**/
 function draw_table(){
@@ -172,9 +177,10 @@ function draw_table(){
     //DISPLAY INDIVIDUAL OBJECTS
     //Replace this with cover art + name
     //user can click to get more information
+    let newtr = document.createElement('TR');
     for (let i = 0; i < num_rows; i++){
         let tr = document.createElement('TR');
-        for(let j = 0; j < num_cols; j++){
+        for(let j = 0; j < num_cols && j + (i * num_cols) < len; j++){
             let td = document.createElement('TD');
             if (j + (i * num_cols) < len){
                 //Individual Cells
@@ -195,11 +201,37 @@ function draw_table(){
                 //add an event listener for each object, on click, send object id and present the objects data in the viewer
                 div.addEventListener("click", () => viewObject(j + (i * num_cols)));
             }
-
             tr.appendChild(td);
+            
+            //Append the Insert New Villager Button
+            //if last item in array
+            if (j + (i * num_cols) + 1 == len){
+                //console.log(len);
+                let insTD = document.createElement("TD");
+                let div = document.createElement('DIV');
+                let label = document.createElement('LABEL');
+                div.setAttribute("id", "new");
+                div.className = "objTableView"; //set class for css stylesheet
+                label.innerHTML = "Insert New";
+                div.appendChild(label);
+                insTD.appendChild(div);
+                div.addEventListener("click", viewInsertObject);
+
+                //if there is space in current row (evenly divisible by num_cols) add to row
+                if (len%num_cols !== 0){
+                    tr.appendChild(insTD);
+                }
+                //If there is no space in current row, create new row, and insert into it
+                else{
+                    newtr.appendChild(insTD);
+                }
+                
+            }
         }
         new_table.appendChild(tr);
     }
+    
+    new_table.appendChild(newtr);
 
     obj_table.appendChild(new_table);
     /*
@@ -265,11 +297,12 @@ function sortObjects(){
         objects.sort((a,b)=> a.id > b.id);
     }
     else if (SORT_FILTER.value == "^"){
-        //sort alphabetically, ascending
-        objects.sort((a, b) =>  a.name > b.name)
+        //sort alphabetically, ascending. Z-A
+        objects.sort((a, b) =>  a.name < b.name)
     }
     else{
-        objects.sort((a, b) =>  a.name < b.name)
+        //sort alphabetically, descending A-Z
+        objects.sort((a, b) =>  a.name > b.name)
     }
 
 }
@@ -289,6 +322,18 @@ function viewObject(id){
     if (!(id < objects.length) || id < 0){
         return;
     }
+
+    let editFields = document.getElementsByClassName("editObjectField");
+
+    for(let i = 0; i < editFields.length; i++){
+        editFields[i].style.display = "none";
+    }
+
+    //enable the Edit Button, since the object will be inserted rather than updated
+    document.getElementById("editbutton").style.display = "inline";
+    document.getElementById("editbutton").value = "Edit";
+    //Enable the submit button, when clicked send insert information to db
+    document.getElementById("submitEditsButton").style.display = "none";
 
     document.getElementById("ovName").style.borderColor = objects[id].name_color;
     document.getElementById("ovName").style.backgroundColor = objects[id].bubble_color;
@@ -311,6 +356,9 @@ function viewObject(id){
     document.getElementById("birthday").innerHTML = "Birthday: " + objects[id].birthmonth + "/" + objects[id].birthday;
     document.getElementById("index").innerHTML = "" + (id + 1) + "/" + objects.length;
     document.getElementById("version").innerHTML = "Version Added: " + objects[id].version_added;
+    document.getElementById("favoriteCheck").checked = false;
+    if (objects[id].favorite == true){document.getElementById("favoriteCheck").checked = true;}
+    document.getElementById("favoriteCheck").onclick= () => false;
 
     //update the next and previous buttons
     document.getElementById('next').replaceWith(document.getElementById('next').cloneNode(true));
@@ -322,6 +370,48 @@ function viewObject(id){
     object_view.className = "objectViewOpen";    //set class to open for css stylesheet
     
 }
+
+function viewUpdateObject(){
+    //OPENED WHEN EDIT IS CLICKED
+    //Disable the Edit Button, since the object will be inserted rather than updated
+    document.getElementById("editbutton").value = "Stop Edit";
+    //Enable the submit button, when clicked send insert information to db
+    document.getElementById("submitEditsButton").style.display = "inline";
+}
+
+function viewInsertObject(){
+    //Disable the Edit Button, since the object will be inserted rather than updated
+    document.getElementById("editbutton").style.display = "none";
+    //Enable the submit button, when clicked send insert information to db
+    document.getElementById("submitEditsButton").style.display = "inline";
+
+    document.getElementById("ovName").style.backgroundColor = "beige";
+
+    document.getElementById("villagerIcon").src = "images/NpcIcon/cat00.png";
+    document.getElementById("villagerPicture").src = "images/NpcPhotos/NpcNmlcat00.png";
+    document.getElementById("villagerHouse").src = "images/NpcHouses/cat00.png";
+    
+    document.getElementById("villagerName").innerHTML = "";
+    document.getElementById("catchphrase").innerHTML = "";
+    document.getElementById("favSaying").innerHTML = "";
+    document.getElementById("species").innerHTML = "";
+    document.getElementById("gender").innerHTML = "";
+    document.getElementById("personality").innerHTML = "";
+    document.getElementById("hobby").innerHTML = "";
+    document.getElementById("favSong").innerHTML = "";
+    document.getElementById("birthday").innerHTML = "";
+    document.getElementById("index").innerHTML = "";
+    document.getElementById("version").innerHTML = "";
+    document.getElementById("favoriteCheck").onclick="";
+    let editFields = document.getElementsByClassName("editObjectField");
+
+    for(let i = 0; i < editFields.length; i++){
+        editFields[i].style.display = "inline";
+    }
+
+    object_view.className = "objectViewOpen";
+}
+
 
 
 
