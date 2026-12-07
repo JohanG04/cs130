@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 03, 2026 at 07:12 AM
+-- Generation Time: Dec 07, 2026 at 07:28 AM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -54,7 +54,7 @@ CREATE TABLE `villagers` (
 --
 
 INSERT INTO `villagers` (`name`, `id`, `species`, `gender`, `personality`, `hobby`, `birthmonth`, `birthday`, `catchphrase`, `favsong`, `favsaying`, `style1`, `style2`, `color1`, `color2`, `version_added`, `name_color`, `bubble_color`, `favorite`) VALUES
-('Cyrano', 'ant00', 'Anteater', 'Male', 'Cranky', 'Education', 3, 9, 'ah-CHOO', 'K.K. Lament', 'Don\'t punch your nose to spite your face.', 'Cool', 'Active', 'Yellow', 'Beige', '1.0.0', '#fffad4', '#194c89', 0),
+('Cyrano', 'ant00', 'Anteater', 'Male', 'Cranky', 'Education', 3, 9, 'ah-CHOO', 'K.K. Lament', 'Don\'t punch your nose to spite your face.', 'Cool', 'Active', 'Yellow', 'Beige', '1.0.0', '#fffad4', '#194c89', 1),
 ('Antonio', 'ant01', 'Anteater', 'Male', 'Jock', 'Fitness', 10, 20, 'honk', 'K.K. Ragtime', 'Always go for the burn!', 'Simple', 'Simple', 'Aqua', 'Blue', '1.0.0', '#879b96', '#fff98f', 0),
 ('Pango', 'ant02', 'Anteater', 'Female', 'Peppy', 'Fashion', 11, 9, 'snooooof', 'K.K. Oasis', 'A thing of beauty is a joy forever.', 'Elegant', 'Cool', 'Orange', 'Purple', '1.0.0', '#fffce9', '#00d1bd', 0),
 ('Anabelle', 'ant03', 'Anteater', 'Female', 'Peppy', 'Fashion', 2, 16, 'snorty', 'Aloha K.K.', 'Dance like no one\'s watching!', 'Cute', 'Simple', 'Green', 'Blue', '1.0.0', '#fff2bb', '#ff791f', 0),

@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Generation Time: Dec 03, 2026 at 09:22 PM
+-- Generation Time: Dec 07, 2026 at 07:28 AM
 -- Server version: 10.4.32-MariaDB
 -- PHP Version: 8.2.12
 
@@ -20,20 +20,6 @@ SET time_zone = "+00:00";
 --
 -- Database: `wordle`
 --
-
--- --------------------------------------------------------
-
---
--- Table structure for table `games`
---
-
-CREATE TABLE `games` (
-  `game_ID` int(10) NOT NULL,
-  `username` varchar(15) NOT NULL,
-  `time` float NOT NULL,
-  `word` varchar(5) NOT NULL,
-  `score` int(10) NOT NULL
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 -- --------------------------------------------------------
 
@@ -55,9 +41,9 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`username`, `password`, `cum_score`, `games_played`, `games_completed`, `time_played`) VALUES
-('a', '$2y$12$aSC3IlSwVAqCieuGZb.U5OPudZ5NxpnQopEkb.Hf8tGjiNVmnkHIu', 3328, 27, 9, 116.9),
+('a', '$2y$12$aSC3IlSwVAqCieuGZb.U5OPudZ5NxpnQopEkb.Hf8tGjiNVmnkHIu', 3328, 64, 17, 555.4),
 ('person11', '$2y$10$SHFWHcqq0fXlAMOckaBvDOWEPDbqdlInDkbWzT3FeWNQvON837kbS', 0, 0, 0, 0),
-('personB', '$2y$10$z9HouaPXOCQ9cx.4xvMzM.2HP8isgU5MlbB2SmjXGFQpTwVki0Axm', 64, 3, 3, 125.61),
+('personB', '$2y$10$z9HouaPXOCQ9cx.4xvMzM.2HP8isgU5MlbB2SmjXGFQpTwVki0Axm', 160, 14, 10, 802.34),
 ('personC', '$2y$10$XiUlW487Lq0QqyqykbmFbugDqcbprBB3TA3AghtKn8xusSqxapzF2', 0, 1, 1, 7.7),
 ('personD', '$2y$10$o4Hlj7SBFQNxMuPi3YWGieY9Jvqe2m2BYYSmEdcxzXTgitY9hrPXO', 0, 1, 0, 0),
 ('personE', '$2y$10$PY99.pTaHbQDotWVueq3g.fQa0QRKeJUiTWvu8kTgQjyWpIIiVGYu', 0, 1, 1, 5.63),
@@ -72,37 +58,10 @@ INSERT INTO `users` (`username`, `password`, `cum_score`, `games_played`, `games
 --
 
 --
--- Indexes for table `games`
---
-ALTER TABLE `games`
-  ADD PRIMARY KEY (`game_ID`),
-  ADD KEY `changeUser` (`username`);
-
---
 -- Indexes for table `users`
 --
 ALTER TABLE `users`
   ADD PRIMARY KEY (`username`);
-
---
--- AUTO_INCREMENT for dumped tables
---
-
---
--- AUTO_INCREMENT for table `games`
---
-ALTER TABLE `games`
-  MODIFY `game_ID` int(10) NOT NULL AUTO_INCREMENT;
-
---
--- Constraints for dumped tables
---
-
---
--- Constraints for table `games`
---
-ALTER TABLE `games`
-  ADD CONSTRAINT `changeUser` FOREIGN KEY (`username`) REFERENCES `users` (`username`) ON DELETE CASCADE ON UPDATE CASCADE;
 COMMIT;
 
 /*!40101 SET CHARACTER_SET_CLIENT=@OLD_CHARACTER_SET_CLIENT */;
