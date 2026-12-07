@@ -1,6 +1,4 @@
 <?php
-    
-
     function request_type(){
         //If the request is to get a word
         if (!isset($_GET['req'])){
@@ -36,8 +34,12 @@
     function get_word(){
         $wordsfile = new SplFileObject("wordlist/5-letters.txt");
 
+        //go to end of file and get index
+        $wordsfile->seek($wordsfile->getSize());
+        $filesize = $wordsfile->key();
+        
         //go to chosen random line from file, random 5 letter word
-        $wordsfile->seek(rand(0, 5507));
+        $wordsfile->seek(rand(0, $filesize - 1));
         $chosenword = $wordsfile->current();
         //remove all whitespace
         $chosenword = preg_replace('/\s+/', '', $chosenword);
@@ -61,6 +63,8 @@
         echo json_encode($inlist);
     }
 
+    //Updates the users stats with the given values
+    //Returns the updated user stats
     function update_user_stats(){
         $db = new mysqli("localhost", "root", "", "wordle");
 

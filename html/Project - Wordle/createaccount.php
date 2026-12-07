@@ -7,11 +7,11 @@
     $valid_user = true;
 
     if (isset($_POST["username"])){
-        //CALL FUNCTION TO VALIDATE USERNAME AND PASSWORD AND SET USERNAME COOKIE IF VALID
-        //If the user is in the user database, redirect user to wordle page
         $username = htmlspecialchars($_POST["username"]);
         if (add_user()){
-            header('Location: Wordle.html');
+            //If the user has been successfully inserted to the database
+            //Redirect to the login page
+            header('Location: login.php');
         }
         else{
             $usernametaken = true;

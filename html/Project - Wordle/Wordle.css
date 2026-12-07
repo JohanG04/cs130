@@ -2,7 +2,7 @@ body{
     background-color: rgb(30, 30, 30);
     height: 100vh;
     display: grid;
-    grid-template-rows: 75px 500px 30%;
+    grid-template-rows: 10ch 65ch 30%;
     justify-items: center;
 }
 
@@ -29,6 +29,11 @@ td{
     border-radius: 5px;
     font-size:medium;
     align-self: center;
+}
+
+.menubutton:hover{
+    background-color: rgb(10, 10, 10);
+    border-color: goldenrod;
 }
 
 .onscreenkeyboard{
@@ -67,6 +72,14 @@ td{
     border-radius: 10px;
 }
 
+.gameScoreandTimer{
+    display: flex;
+    color: white;
+    justify-content: space-evenly;
+    align-content: center;
+    
+}
+
 /*Blank guesses*/
 .blankguess{
     background-color: rgb(10, 10, 10);
@@ -76,6 +89,7 @@ td{
 .incorrectguess{
     transition: 1s;
     background-color: red;
+    font-weight: 10;
     transform: rotate3d(1, 0, 0, 360deg);
 }
 
@@ -83,6 +97,8 @@ td{
 .halfcorrectguess{
     transition: 1s;
     background-color: goldenrod;
+    font-weight: normal;
+    color: black;
     transform: rotate3d(1, 0, 0, 360deg);
 }
 
@@ -91,7 +107,25 @@ td{
 .correctguess{
     transition: 1s;
     background-color: green;
+    font-weight: bolder;
     transform: rotate3d(1, 0, 0, 360deg);
+}
+
+.boardRowInvalid{
+    animation-name: invalidGuess;
+    animation-duration: .2s;
+}
+
+@keyframes invalidGuess{
+    0%{
+        transform: translateX(10px);
+    }
+    50%{
+        transform: translateX(-10px);
+    }
+    100%{
+        
+    }
 }
 
 /*Tutorial*/

@@ -906,7 +906,6 @@ coble
 cobra
 cocas
 cocci
-cocks
 cocky
 cocoa
 cocos
@@ -1961,6 +1960,7 @@ goers
 gofer
 going
 golds
+golem
 golfs
 golly
 gonad
@@ -3396,7 +3396,6 @@ pelts
 penal
 pence
 pends
-penis
 pents
 penny
 peons
@@ -3653,7 +3652,6 @@ purrs
 purse
 puses
 pushy
-pussy
 putts
 putty
 pygmy
@@ -3735,9 +3733,6 @@ range
 rangy
 ranks
 rants
-raped
-raper
-rapes
 rapid
 rared
 rarer

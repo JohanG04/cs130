@@ -14,8 +14,6 @@
         $versionArr = [];
 
         $curr = 0;
-        $username = "username";
-        $password = "password";
         $reqname = "";
         $reqspecies = "All";
         $reqgender = "All";
@@ -25,7 +23,7 @@
         $reqversion = "All";
         
         // mysql
-        $c = new mysqli("localhost", $username, $password, "databrowser");
+        $c = new mysqli("localhost", "root", "", "databrowser");
 
         if ($c->connect_error){
             die("Connection Failed: " . $c->connect_error);
@@ -61,14 +59,19 @@
             $reqversion = (json_decode($_GET["reqversion"]));
             $reqversion = $c->real_escape_string($reqversion);
         }
+        if (isset($_GET["favorite"])){
+            $reqfav = (json_decode($_GET["favorite"]));
+            $reqfav = $c->real_escape_string($reqfav);
+        }
         
         //Create Sql query to get all objects from villagers where the reqname is found at beginning of name. Order alphabetically
         //Query:
         //  SELECT ALL FROM VILLAGERS WHERE (requested string is in name) (if filters are set to get All ? ignore for the query : apply filter)
-        $namesql = sprintf("SELECT * FROM villagers WHERE INSTR(LOWER(name), '%s') = 1 %s %s %s %s %s %s;",
+        $namesql = sprintf("SELECT * FROM villagers WHERE INSTR(LOWER(name), '%s') = 1 %s %s %s %s %s %s %s;",
          $reqname, ($reqspecies === "All") ? "": sprintf("and species = '%s'", $reqspecies), ($reqgender === "All") ? "" : sprintf("and gender = '%s'", $reqgender),
          ($reqpersonality === "All") ? "": sprintf("and personality = '%s'", $reqpersonality), ($reqhobby === "All") ? "": sprintf("and hobby = '%s'", $reqhobby),
-          ($reqbirthmonth === "All") ? "": sprintf("and birthmonth = '%s'", $reqbirthmonth), ($reqversion === "All") ? "": sprintf("and version_added = '%s'", $reqversion));
+          ($reqbirthmonth === "All") ? "": sprintf("and birthmonth = '%s'", $reqbirthmonth), ($reqversion === "All") ? "": sprintf("and version_added = '%s'", $reqversion),
+          ($reqfav === "All") ? "": sprintf("and favorite = %s", $reqfav));
         $result = $c->query($namesql);
 
 

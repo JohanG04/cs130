@@ -40,8 +40,9 @@ body{
     transform: scale(95%);
     place-items: center;
     text-align: center;
-    height : 95%;
-    width : 95%;
+    aspect-ratio: 1/1;
+    height : 100%;
+    width : 100%;
     font-size: x-large;
     background-color : beige;
     border :1px solid beige;
@@ -53,13 +54,23 @@ body{
     transform: scale(100%);
 }
 
+.navButtonDiv{
+    grid-row: 9/10;
+    grid-column: 2/4;
+    border-radius: 20px;
+    padding: 3px;
+    background-color: brown;
+}
+
 .navbutton{
-    width: 30px;
+    width: fit-content;
+    font-family: 'Franklin Gothic Medium', 'Arial Narrow', Arial, sans-serif;
+    font-weight: 500;
     height: 30px;
     border: 1px solid rgb(255, 255, 135);
     background-color: rgb(255, 255, 135);
     
-    border-radius: 50%;
+    border-radius: 40px;
 }
 
 .navbutton:hover{
@@ -130,6 +141,36 @@ body{
     border-radius: 50px;
 }
 
+.editingButtonLayout{
+    align-self: end;
+    display: flex;
+}
+
+.ovButton{
+    background-color: beige;
+    border: 1px solid #79C1CC;
+    padding: 5px;
+    border-radius: 10px;
+}
+
+.ovButton:hover{
+    transition: .1s linear;
+    transform: scale(105%);
+}
+
+.deleteObjectButton{
+    background-color: beige;
+    border: 1px solid #79C1CC;
+    padding: 5px;
+    border-radius: 10px;
+}
+
+.deleteObjectButton:hover{
+    transition: .1s linear;
+    background-color: red;
+    transform: scale(105%);
+}
+
 .favSaying{
     grid-row: 8/9;
     grid-column: 1/2;
@@ -166,14 +207,6 @@ body{
     grid-column: 2/4;
 }
 
-.navButtonDiv{
-    grid-row: 9/10;
-    grid-column: 2/4;
-    border-radius: 20px;
-    padding: 3px;
-    background-color: brown;
-}
-
 .submitEditsButton{
     display: none;
 }
@@ -206,3 +239,8 @@ input:invalid{
 .editObjectField{
     display: none;
 }
+
+.insertObjectField{
+    display: none;
+}
+

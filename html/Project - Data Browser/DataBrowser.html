@@ -41,6 +41,11 @@
             <label>Version Added: <select id="versionSelect">
                 <option>All</option>
             </select></label>
+            <label>Favorite: <select id="favoriteSelect">
+                <option>All</option>
+                <option value="1">yes</option>
+                <option value="0">no</option>
+            </select></label>
             <!--RESET all filter back to default values: ALL-->
             <input type="button" value="RESET" id="resetFiltersButton">
 
@@ -57,75 +62,91 @@
 
         <div class="objectViewClosed" id="objectView"> <!--Should NOT be visible to start. Will display object information individually-->
             <div class="objectViewLayout">
-                <div>
-                    <input type="button" value="Edit" id="editbutton" class="editButton">
-                    <input type="button" value="Submit Changes" id="submitEditsButton" class="submitEditsButton">
+                <div class="editingButtonLayout">
+                    <input type="button" value="Edit" id="editbutton" class="ovButton">
+                    <input type="button" value="Update Object" id="updateButton" class="ovButton" style="display: none;">
+                    <input type="button" value="Insert Object" id="insertButton" class="ovButton" style="display: none;">
+                    <input type="button" value="Delete" id="deleteObjectButton" class="deleteObjectButton" style="display: none;">
                 </div>
                 <div id="ovName" class="ovName">
+                    <input id="villagerID" type="number" style="display: none;">
                     <img id="villagerIcon" src="" alt="Villager Icon" style="height: 50px; width: 50px;"> 
-                    <input type="text" class="editObjectField" id="newObjectName" size="10" maxlength="15">
+                    <input type="text" class="editObjectField" id="nameEditField" size="10" maxlength="15">
                     <h1 id="villagerName">Object Name</h1>
                 </div>
                 <input type="button" value="x" id="closeOV" class="closebutton">
                 <div style="grid-column: 2/4;">
                     <h3 id="catchphrase">Catchphrase</h3>
-                    <label class="editObjectField">Catchphrase: <input type="text" size="15" maxlength="15"></label>
+                    <label class="editObjectField">Catchphrase: <input id="catchphraseEditField" type="text" size="15" maxlength="15"></label>
                 </div>
                 <br>
                 <div>
                     <p id="species">Object Species</p>
-                    <label class="editObjectField">Species: <input type="text" size="10" maxlength="10"></label>
+                    <label class="editObjectField">Species: <input id="speciesEditField" type="text" size="10" maxlength="10"></label>
                 </div>
                 <div>
                     <p id="gender">Object Gender</p>
-                    <label class="editObjectField">Gender: <input type="text" size="6" maxlength="6"></label>
+                    <label class="editObjectField">Gender: <input id="genderEditField" type="text" size="6" maxlength="6"></label>
                 </div>
                 <div>
                     <p id="personality">Object Personality</p>
-                    <label class="editObjectField">Personality: <input type="text" size="10" maxlength="10"></label>
+                    <label class="editObjectField">Personality: <input id="personalityEditField" type="text" size="10" maxlength="10"></label>
                 </div>
                 <div>
                     <p id="hobby">Object Hobby</p>
-                    <label class="editObjectField">Hobby: <input type="text" size="9" maxlength="9"></label>
+                    <label class="editObjectField">Hobby: <input id="hobbyEditField" type="text" size="9" maxlength="9"></label>
                 </div>
                 <div>
                     <p id="birthday">0/0</p>
-                    <label class="editObjectField">Birthday: <input type="date"></label>
+                    <label class="editObjectField">Birthday: <select id="birthmonthEditField">
+                                <option value="1">January</option>
+                                <option value="2">Febuary</option>
+                                <option value="3">March</option>
+                                <option value="4">April</option>
+                                <option value="5">May</option>
+                                <option value="6">June</option>
+                                <option value="7">July</option>
+                                <option value="8">August</option>
+                                <option value="9">September</option>
+                                <option value="10">October</option>
+                                <option value="11">November</option>
+                                <option value="12">December</option>
+                            </select><select id="birthdayEditField"></select></label>
                 </div>
                 <div>
                     <p id="favSong">Object Song</p>
-                    <label class="editObjectField">Song: <input type="text" size="16" maxlength="16"></label>
+                    <label class="editObjectField">Song: <input id="favsongEditField" type="text" size="16" maxlength="16"></label>
                 </div>
                 <div style="grid-column: 1; grid-row: 8;" >
                     <p id="favSaying" class="favSaying">Object Saying</p>
-                    <label class="editObjectField">Saying: <input type="text" maxlength="77"></label>
+                    <label class="editObjectField">Saying: <input id="favsayingEditField" type="text" maxlength="77"></label>
                 </div>
                 <p style="grid-column: 4; grid-row: 5;">Favorite? <input id="favoriteCheck" type="checkbox" onclick="return false;"></p>
 
                 <label class="editObjectField">
-                    Name Color: <input type="color" required>
+                    Name Color: <input type="color" id="nameColorEditField" required>
                     <br>
-                    Bubble Color: <input type="color" required>
+                    Bubble Color: <input type="color" id="bubbleColorEditField" required>
                 </label>
 
-                <label class="editObjectField">Villager ID: <input type="text" placeholder="cat00" required size="5" minlength="5" maxlength="5"></label>
+                <label class="insertObjectField">Villager ID: <input id="idField" type="text" placeholder="cat00" required size="5" minlength="5" maxlength="5"></label>
                 <img id="villagerPicture" alt="Villager Picture" class="villagerPicture">
                 <img id="villagerHouse" alt="House Picture" class="villagerHouse">
 
-                <label class="editObjectField" style="grid-column: 2; grid-row: 6;">Villager Picture: <input type="file" accept="image/png"></label>
-                <label class="editObjectField" style="grid-column: 3; grid-row: 6;">Villager House: <input type="file" accept="image/png"></label>
-                <label class="editObjectField" style="grid-column: 4; grid-row: 6;">Villager Icon: <input type="file" accept="image/png"></label>
+                <label class="insertObjectField" style="grid-column: 2; grid-row: 6;">Villager Picture: <input id="pictureEditField" type="file" accept="image/png"></label>
+                <label class="insertObjectField" style="grid-column: 3; grid-row: 6;">Villager House: <input id="houseEditField" type="file" accept="image/png"></label>
+                <label class="insertObjectField" style="grid-column: 4; grid-row: 6;">Villager Icon: <input id="iconEditField" type="file" accept="image/png"></label>
                 
                 <p id="index" class="index">0/0</p>
                 <div style="grid-column: 4; grid-row: 9/10;">
                     <h5 id="version">Object Version</h5>
-                    <label class="editObjectField">Version: <input type="text" minlength="5" maxlength="5" placeholder="1.0.0" pattern="[0-9]{1}[.]{1}[0-9]{1}[.]{1}[0-9]{1}" required></label>
+                    <label class="editObjectField">Version: <input id="versionEditField" type="text" minlength="5" maxlength="5" placeholder="1.0.0" pattern="[0-9]{1}[.]{1}[0-9]{1}[.]{1}[0-9]{1}" required></label>
                 </div>
                 <div id="navButtonDiv" class="navButtonDiv"> <!--Buttons-->
-                    <input type="button" value="<<" id="first" class="navbutton">
-                    <input type="button" value="<" id="previous" class="navbutton">
-                    <input type="button" value=">" id="next" class="navbutton">
-                    <input type="button" value=">>" id="last" class="navbutton">
+                    <input type="button" value="First" id="first" class="navbutton">
+                    <input type="button" value="Prev" id="previous" class="navbutton">
+                    <input type="button" value="Next" id="next" class="navbutton">
+                    <input type="button" value="Last" id="last" class="navbutton">
                 </div>
             </div>
         </div>

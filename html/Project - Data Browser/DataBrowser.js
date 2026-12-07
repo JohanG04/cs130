@@ -10,8 +10,39 @@
 const table_div = document.getElementById('table');
 const obj_table = document.getElementById('objTable');
 
+//edit buttons
+const EDIT_BUTTON = document.getElementById("editbutton");
+const UPDATE_BUTTON = document.getElementById("updateButton");
+const DELETE_BUTTON = document.getElementById("deleteObjectButton");
+const INSERT_BUTTON = document.getElementById("insertButton");
+EDIT_BUTTON.addEventListener("click", viewUpdateObject);
+UPDATE_BUTTON.addEventListener("click", () => {update_objects(); draw_table()});
+DELETE_BUTTON.addEventListener("click", delete_object);
+INSERT_BUTTON.addEventListener("click", insert_object);
+
+//images
+const UPLOAD_PICTURE_FIELD = document.getElementById("pictureEditField");
+const UPLOAD_HOUSE_FIELD = document.getElementById("houseEditField");
+const UPLOAD_ICON_FIELD = document.getElementById("iconEditField");
+
+UPLOAD_PICTURE_FIELD.addEventListener("change", () => updateViewPicture("villagerPicture", UPLOAD_PICTURE_FIELD));
+UPLOAD_HOUSE_FIELD.addEventListener("change", () => updateViewPicture("villagerHouse", UPLOAD_HOUSE_FIELD));
+UPLOAD_ICON_FIELD.addEventListener("change", () => updateViewPicture("villagerIcon", UPLOAD_ICON_FIELD));
+
+
 //filters
 const MONTHS = ["January", "Febuary", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const DAYSINMONTH = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+document.getElementById("birthmonthEditField").addEventListener("change", () => {
+    document.getElementById("birthdayEditField").innerHTML = "";
+    let max = DAYSINMONTH[document.getElementById("birthmonthEditField").value - 1];
+    for (let i = 0; i < max; i++){
+        let option = document.createElement("OPTION");
+        option.value = i + 1;
+        option.innerHTML = i + 1;
+        document.getElementById("birthdayEditField").appendChild(option);
+    }
+});
 const name_search = document.getElementById("nameSearch");
 const SORT_FILTER = document.getElementById("sort_by");
 SORT_FILTER.addEventListener('change', () => {sortObjects(); draw_table();});
@@ -35,6 +66,7 @@ const PERSONALITY_SELECT = document.getElementById("personalitySelect");
 const HOBBY_SELECT = document.getElementById("hobbySelect");
 const BIRTHMONTH_SELECT = document.getElementById("birthmonthSelect");
 const VERSION_SELECT = document.getElementById("versionSelect");
+const FAVORITE_SELECT = document.getElementById("favoriteSelect");
 const RESET_FILTERS = document.getElementById("resetFiltersButton");
 SPECIES_SELECT.addEventListener('change', get_objects);
 GENDER_SELECT.addEventListener('change', get_objects);
@@ -42,6 +74,7 @@ PERSONALITY_SELECT.addEventListener('change', get_objects);
 HOBBY_SELECT.addEventListener('change', get_objects);
 BIRTHMONTH_SELECT.addEventListener('change', get_objects);
 VERSION_SELECT.addEventListener('change', get_objects);
+FAVORITE_SELECT.addEventListener('change', get_objects);
 RESET_FILTERS.addEventListener('click', resetSort);
 
 //Filters
@@ -106,6 +139,7 @@ function get_objects(){
     req_hobby = HOBBY_SELECT.value;
     req_birthmonth = BIRTHMONTH_SELECT.value;
     req_version = VERSION_SELECT.value;
+    req_favorite = FAVORITE_SELECT.value;
     //console.log( JSON.stringify(req_name.toLowerCase()));
 
     httpRequest = new XMLHttpRequest();
@@ -115,10 +149,14 @@ function get_objects(){
         return false;
     }
 
+    console.log('DataBrowser.php?reqname=' + JSON.stringify(req_name.toLowerCase()) + '&reqspecies=' + JSON.stringify(req_species) + '&reqgender=' + JSON.stringify(req_gender)
+                     + '&reqpersonality=' + JSON.stringify(req_personality) + '&reqhobby=' + JSON.stringify(req_hobby) + '&reqbirthmonth=' + JSON.stringify(req_birthmonth)
+                     + '&reqversion=' + JSON.stringify(req_version) + '&favorite=' + JSON.stringify(req_favorite));
+
     httpRequest.onreadystatechange = alert_objects;
     httpRequest.open('GET', 'DataBrowser.php?reqname=' + JSON.stringify(req_name.toLowerCase()) + '&reqspecies=' + JSON.stringify(req_species) + '&reqgender=' + JSON.stringify(req_gender)
                      + '&reqpersonality=' + JSON.stringify(req_personality) + '&reqhobby=' + JSON.stringify(req_hobby) + '&reqbirthmonth=' + JSON.stringify(req_birthmonth)
-                     + '&reqversion=' + JSON.stringify(req_version), false);
+                     + '&reqversion=' + JSON.stringify(req_version) + '&favorite=' + JSON.stringify(req_favorite), false);
     httpRequest.send();
 }
 
@@ -135,7 +173,7 @@ function alert_objects(){
                 hobbies = JSON.parse(httpRequest.responseText)["hobbies"];
                 birthmonths = JSON.parse(httpRequest.responseText)["birthmonths"];
                 versions = JSON.parse(httpRequest.responseText)["versions"];
-                //console.log(JSON.parse(httpRequest.responseText)["objects"]);
+                console.log(JSON.parse(httpRequest.responseText)["objects"]);
                 
                 sortObjects();
                 draw_table();
@@ -152,9 +190,248 @@ function alert_objects(){
     }
 }
 
-/**Function to insert object to the Database using XMLhttprequest*/
-function insertObject(){
+/**Function to Update an object in the Database**/
+function update_objects(){
+    let villagerID = objects[document.getElementById("villagerID").value].id;
+    let new_name = document.getElementById("nameEditField").value;
+    let new_catchphrase = document.getElementById("catchphraseEditField").value;
+    let new_species = document.getElementById("speciesEditField").value;
+    let new_gender = document.getElementById("genderEditField").value;
+    let new_personality = document.getElementById("personalityEditField").value;
+    let new_hobby = document.getElementById("hobbyEditField").value;
+    let new_favsong = document.getElementById("favsongEditField").value;
+    let new_favsaying = document.getElementById("favsayingEditField").value;
+    let new_namecolor = document.getElementById("nameColorEditField").value;
+    let new_bubblecolor = document.getElementById("bubbleColorEditField").value;
+    let favorite_value = document.getElementById("favoriteCheck").checked;
+    let new_birthmonth = document.getElementById("birthmonthEditField").value;
+    let new_birthday = document.getElementById("birthdayEditField").value;
+    let new_version = document.getElementById("versionEditField").value;
+    /*console.log('DataBrowserUpdate.php?reqid=' + JSON.stringify(villagerID) + '&newname=' + JSON.stringify(new_name) + '&newspecies=' + JSON.stringify(new_species) + '&newgender=' + JSON.stringify(new_gender)
+                     + '&newpersonality=' + JSON.stringify(new_personality) + '&newhobby=' + JSON.stringify(new_hobby) + '&newbirthmonth=' + JSON.stringify(new_birthmonth) + '&newbirthday=' + JSON.stringify(new_birthday)
+                     + '&newcatchphrase=' + JSON.stringify(new_catchphrase) + '&newfavsong=' + JSON.stringify(new_favsong) + '&newfavsaying=' + JSON.stringify(new_favsaying)
+                     + '&newnamecolor=' + JSON.stringify(new_namecolor.slice(1)) + '&newbubblecolor=' + JSON.stringify(new_bubblecolor.slice(1)) + '&favorite=' + JSON.stringify(favorite_value)
+                     + '&newversion=' + JSON.stringify(new_version));*/
 
+    updateHttpRequest = new XMLHttpRequest();
+
+    if (!updateHttpRequest){
+        alert("Could not create HTTP Request");
+        return false;
+    }
+
+    updateHttpRequest.onreadystatechange = update_object_status;
+    updateHttpRequest.open('GET', 'DataBrowserUpdate.php?reqid=' + JSON.stringify(villagerID) + '&newname=' + JSON.stringify(new_name) + '&newspecies=' + JSON.stringify(new_species) + '&newgender=' + JSON.stringify(new_gender)
+                     + '&newpersonality=' + JSON.stringify(new_personality) + '&newhobby=' + JSON.stringify(new_hobby) + '&newbirthmonth=' + JSON.stringify(new_birthmonth) + '&newbirthday=' + JSON.stringify(new_birthday)
+                     + '&newcatchphrase=' + JSON.stringify(new_catchphrase) + '&newfavsong=' + JSON.stringify(new_favsong) + '&newfavsaying=' + JSON.stringify(new_favsaying)
+                     + '&newnamecolor=' + JSON.stringify(new_namecolor.slice(1)) + '&newbubblecolor=' + JSON.stringify(new_bubblecolor.slice(1)) + '&favorite=' + JSON.stringify(favorite_value)
+                     + '&newversion=' + JSON.stringify(new_version), false);
+    updateHttpRequest.send();
+}
+
+function update_object_status(){
+    try{
+        if(updateHttpRequest.readyState === XMLHttpRequest.DONE){
+            if (updateHttpRequest.status === 200){
+                //set the objects list to the received JSON list on server
+                if (updateHttpRequest.responseText == true){
+                    get_objects();
+                    viewObject(document.getElementById("villagerID").value);
+                }
+                else{
+                    alert("Unable to Update Object.");
+                }
+            }
+            else{
+                alert("A problem occured with the request");
+            }
+        }
+    }
+    catch(e){
+        alert(updateHttpRequest.status);
+        alert("Caught Exception: " + e.description);
+    }
+}
+
+function delete_object(){
+    let villagerID = objects[document.getElementById("villagerID").value].id;
+
+    deleteHttpRequest = new XMLHttpRequest();
+
+    if (!deleteHttpRequest){
+        alert("Could not create HTTP Request");
+        return false;
+    }
+
+    deleteHttpRequest.onreadystatechange = delete_object_status;
+    deleteHttpRequest.open('GET', 'DataBrowserDelete.php?reqid=' + JSON.stringify(villagerID), false);
+    deleteHttpRequest.send();
+}
+
+function delete_object_status(){
+    try{
+        if(deleteHttpRequest.readyState === XMLHttpRequest.DONE){
+            if (deleteHttpRequest.status === 200){
+                //set the objects list to the received JSON list on server
+                if (deleteHttpRequest.responseText == true){
+                    //update the objects list and close the current object (should have been deleted)
+                    get_objects();
+                    object_view.className = "objectViewClosed";
+                }
+                else{
+                    alert("Unable to Update Object.");
+                }
+            }
+            else{
+                alert("A problem occured with the request");
+            }
+        }
+    }
+    catch(e){
+        alert(updateHttpRequest.status);
+        alert("Caught Exception: " + e.description);
+    }
+}
+
+function checkValidID(id){
+    if (id.length == 5){
+        //only accept IDs with a length of 5
+        return true;
+    }
+    return false;
+}
+
+/**Function to insert object to the Database using XMLhttprequest*/
+function insert_object(){
+    let villagerID = document.getElementById("idField").value;
+    let new_name = document.getElementById("nameEditField").value;
+    let new_catchphrase = document.getElementById("catchphraseEditField").value;
+    let new_species = document.getElementById("speciesEditField").value;
+    let new_gender = document.getElementById("genderEditField").value;
+    let new_personality = document.getElementById("personalityEditField").value;
+    let new_hobby = document.getElementById("hobbyEditField").value;
+    let new_favsong = document.getElementById("favsongEditField").value;
+    let new_favsaying = document.getElementById("favsayingEditField").value;
+    let new_namecolor = document.getElementById("nameColorEditField").value;
+    let new_bubblecolor = document.getElementById("bubbleColorEditField").value;
+    let favorite_value = document.getElementById("favoriteCheck").checked;
+    let new_birthmonth = document.getElementById("birthmonthEditField").value;
+    let new_birthday = document.getElementById("birthdayEditField").value;
+    let new_version = document.getElementById("versionEditField").value;
+
+    //Images
+    let picturesForm = setPicturesForm(villagerID);
+    if (picturesForm == false){
+        alert("Pictures are not set");
+        return;
+    }
+    if (!checkValidID(villagerID)){
+        return;
+    }
+
+    sendPictures(picturesForm);
+
+    /*console.log('DataBrowserUpdate.php?reqid=' + JSON.stringify(villagerID) + '&newname=' + JSON.stringify(new_name) + '&newspecies=' + JSON.stringify(new_species) + '&newgender=' + JSON.stringify(new_gender)
+                     + '&newpersonality=' + JSON.stringify(new_personality) + '&newhobby=' + JSON.stringify(new_hobby) + '&newbirthmonth=' + JSON.stringify(new_birthmonth) + '&newbirthday=' + JSON.stringify(new_birthday)
+                     + '&newcatchphrase=' + JSON.stringify(new_catchphrase) + '&newfavsong=' + JSON.stringify(new_favsong) + '&newfavsaying=' + JSON.stringify(new_favsaying)
+                     + '&newnamecolor=' + JSON.stringify(new_namecolor.slice(1)) + '&newbubblecolor=' + JSON.stringify(new_bubblecolor.slice(1)) + '&favorite=' + JSON.stringify(favorite_value)
+                     + '&newversion=' + JSON.stringify(new_version));*/
+
+    insertHttpRequest = new XMLHttpRequest();
+
+    if (!insertHttpRequest){
+        alert("Could not create HTTP Request");
+        return false;
+    }
+
+    insertHttpRequest.onreadystatechange = insert_object_status;
+    insertHttpRequest.open('GET', 'DataBrowserInsert.php?newid=' + JSON.stringify(villagerID) + '&newname=' + JSON.stringify(new_name) + '&newspecies=' + JSON.stringify(new_species) + '&newgender=' + JSON.stringify(new_gender)
+                     + '&newpersonality=' + JSON.stringify(new_personality) + '&newhobby=' + JSON.stringify(new_hobby) + '&newbirthmonth=' + JSON.stringify(new_birthmonth) + '&newbirthday=' + JSON.stringify(new_birthday)
+                     + '&newcatchphrase=' + JSON.stringify(new_catchphrase) + '&newfavsong=' + JSON.stringify(new_favsong) + '&newfavsaying=' + JSON.stringify(new_favsaying)
+                     + '&newnamecolor=' + JSON.stringify(new_namecolor.slice(1)) + '&newbubblecolor=' + JSON.stringify(new_bubblecolor.slice(1)) + '&favorite=' + JSON.stringify(favorite_value)
+                     + '&newversion=' + JSON.stringify(new_version), false);
+    insertHttpRequest.send();
+}
+
+function insert_object_status(){
+    try{
+        if(insertHttpRequest.readyState === XMLHttpRequest.DONE){
+            if (insertHttpRequest.status === 200){
+                //set the objects list to the received JSON list on server
+                //console.log(insertHttpRequest.responseText);
+                if (insertHttpRequest.responseText == true){
+                    //update the objects list and close the current object (should have been deleted)
+                    alert("Object Successfully Added to DB");
+                    get_objects();
+                    object_view.className = "objectViewClosed";
+                }
+                else{
+                    alert("Unable to Insert Object. ERROR:" + insertHttpRequest.responseText);
+                }
+            }
+            else{
+                alert("A problem occured with the request");
+            }
+        }
+    }
+    catch(e){
+        alert(updateHttpRequest.status);
+        alert("Caught Exception: " + e.description);
+    }
+}
+
+
+function setPicturesForm(villagerID){
+    let images = [];
+    images[0] = UPLOAD_PICTURE_FIELD.files[0];
+    images[1] = UPLOAD_HOUSE_FIELD.files[0];
+    images[2] = UPLOAD_ICON_FIELD.files[0];
+
+    for (let i = 0; i < images.length; i++){
+        if (!images[i]){
+            console.log("Missing some images");
+            return false;
+        }
+    }
+
+    let imgform = new FormData();
+
+    imgform.append("npcphoto", images[0], "images/NpcPhotos/NpcNml" + villagerID + ".png");
+    imgform.append("npchouse", images[1], "images/NpcHouses/"+ villagerID + ".png");
+    imgform.append("npcicon", images[2], "images/NpcIcon/"+ villagerID + ".png");
+
+    return imgform;
+}
+
+function sendPictures(imgForm){
+    imagesHttpRequest = new XMLHttpRequest();
+
+    imagesHttpRequest.onreadystatechange = send_pictures_object_status;
+    imagesHttpRequest.open("POST", "DataBrowserStoreImage.php");
+    imagesHttpRequest.send(imgForm);
+}
+
+function send_pictures_object_status(){
+    try{
+        if(imagesHttpRequest.readyState === XMLHttpRequest.DONE){
+            if (imagesHttpRequest.status === 200){
+                //set the objects list to the received JSON list on server
+                console.log(imagesHttpRequest.responseText);
+                if (imagesHttpRequest.responseText == true){
+                    //update the objects list and close the current object (should have been deleted)
+                    //get_objects();
+                    //object_view.className = "objectViewClosed";
+                }
+            }
+            else{
+                alert("A problem occured with the request");
+            }
+        }
+    }
+    catch(e){
+        alert(imagesHttpRequest.status);
+        alert("Caught Exception: " + e.description);
+    }
 }
 
 /** TABLE MANAGEMENT **/
@@ -315,6 +592,7 @@ function resetSort(){
     HOBBY_SELECT.value = "All";
     BIRTHMONTH_SELECT.value = "All";
     VERSION_SELECT.value = "All";
+    FAVORITE_SELECT.value = "All";
     get_objects();
 }
 
@@ -323,18 +601,21 @@ function viewObject(id){
         return;
     }
 
-    let editFields = document.getElementsByClassName("editObjectField");
+    //Close all the editing and inserting fields
+    changeEditFields("none");
+    changeInsertFields("none");
 
-    for(let i = 0; i < editFields.length; i++){
-        editFields[i].style.display = "none";
-    }
+    //enable the Edit Button
+    EDIT_BUTTON.style.display = "inline";
+    EDIT_BUTTON.value = "Edit";
+    UPDATE_BUTTON.style.display = "none";
+    INSERT_BUTTON.style.display = "none";
+    DELETE_BUTTON.style.display = "none";
 
-    //enable the Edit Button, since the object will be inserted rather than updated
-    document.getElementById("editbutton").style.display = "inline";
-    document.getElementById("editbutton").value = "Edit";
+    changeViewDisplay("inline");
     //Enable the submit button, when clicked send insert information to db
-    document.getElementById("submitEditsButton").style.display = "none";
 
+    document.getElementById("villagerID").value = id;
     document.getElementById("ovName").style.borderColor = objects[id].name_color;
     document.getElementById("ovName").style.backgroundColor = objects[id].bubble_color;
     document.getElementById("ovName").style.color = objects[id].name_color;
@@ -358,7 +639,6 @@ function viewObject(id){
     document.getElementById("version").innerHTML = "Version Added: " + objects[id].version_added;
     document.getElementById("favoriteCheck").checked = false;
     if (objects[id].favorite == true){document.getElementById("favoriteCheck").checked = true;}
-    document.getElementById("favoriteCheck").onclick= () => false;
 
     //update the next and previous buttons
     document.getElementById('next').replaceWith(document.getElementById('next').cloneNode(true));
@@ -371,47 +651,124 @@ function viewObject(id){
     
 }
 
+//OPENED WHEN EDIT IS CLICKED
+//ALLOWS USER TO UPDATE AND DELETE OBJECTS IN DB
 function viewUpdateObject(){
-    //OPENED WHEN EDIT IS CLICKED
-    //Disable the Edit Button, since the object will be inserted rather than updated
-    document.getElementById("editbutton").value = "Stop Edit";
+    if (EDIT_BUTTON.value == "Stop Editing"){
+        //Close all the editing fields, And enable all regular display fields
+        EDIT_BUTTON.value = "Edit";
+        UPDATE_BUTTON.style.display = "none";
+        DELETE_BUTTON.style.display = "none";
+
+        changeViewDisplay("inline");
+        //change the edit fields display type to none
+        changeEditFields("none");
+        return;
+    }
+    //change the Edit Button to exit edit mode if clicked again
+    changeViewDisplay("none");
+    EDIT_BUTTON.value = "Stop Editing";
     //Enable the submit button, when clicked send insert information to db
-    document.getElementById("submitEditsButton").style.display = "inline";
+    UPDATE_BUTTON.style.display = "inline";
+    DELETE_BUTTON.style.display = "inline";
+
+    //Get the ID of the object that is being edited
+    let villagerID = document.getElementById("villagerID").value;
+
+    document.getElementById("birthdayEditField").innerHTML = "";
+    let max = DAYSINMONTH[document.getElementById("birthmonthEditField").value - 1];
+    for (let i = 0; i < max; i++){
+        let option = document.createElement("OPTION");
+        option.value = i + 1;
+        option.innerHTML = i + 1;
+        document.getElementById("birthdayEditField").appendChild(option);
+    }
+    
+    //
+    document.getElementById("nameEditField").value = objects[villagerID].name;
+    document.getElementById("catchphraseEditField").value = objects[villagerID].catchphrase;
+    document.getElementById("speciesEditField").value = objects[villagerID].species;
+    document.getElementById("genderEditField").value = objects[villagerID].gender;
+    document.getElementById("personalityEditField").value = objects[villagerID].personality;
+    document.getElementById("hobbyEditField").value = objects[villagerID].hobby;
+    document.getElementById("favsongEditField").value = objects[villagerID].favsong;
+    document.getElementById("favsayingEditField").value = objects[villagerID].favsaying;
+    document.getElementById("versionEditField").value = objects[villagerID].version_added;
+    document.getElementById("nameColorEditField").value = objects[villagerID].name_color;
+    document.getElementById("bubbleColorEditField").value = objects[villagerID].bubble_color;
+    document.getElementById("birthmonthEditField").value = objects[villagerID].birthmonth;
+    document.getElementById("birthdayEditField").max = DAYSINMONTH[objects[villagerID].birthmonth];
+    document.getElementById("birthdayEditField").value = objects[villagerID].birthday;
+    document.getElementById("favoriteCheck").checked = false;
+    if (objects[villagerID].favorite == true){document.getElementById("favoriteCheck").checked = true;}
+
+
+    changeEditFields("inline");
+
 }
 
 function viewInsertObject(){
     //Disable the Edit Button, since the object will be inserted rather than updated
-    document.getElementById("editbutton").style.display = "none";
+    EDIT_BUTTON.style.display = "none";
+    DELETE_BUTTON.style.display = "none";
+    UPDATE_BUTTON.style.display = "none";
+    INSERT_BUTTON.style.display = "inline";
     //Enable the submit button, when clicked send insert information to db
-    document.getElementById("submitEditsButton").style.display = "inline";
 
     document.getElementById("ovName").style.backgroundColor = "beige";
 
-    document.getElementById("villagerIcon").src = "images/NpcIcon/cat00.png";
-    document.getElementById("villagerPicture").src = "images/NpcPhotos/NpcNmlcat00.png";
-    document.getElementById("villagerHouse").src = "images/NpcHouses/cat00.png";
+    //document.getElementById("villagerIcon").src = URL.createObjectURL(UPLOAD_ICON_FIELD.files[0]);
+    //document.getElementById("villagerPicture").src = picture_url;
+    //document.getElementById("villagerHouse").src = house_url;
     
-    document.getElementById("villagerName").innerHTML = "";
-    document.getElementById("catchphrase").innerHTML = "";
-    document.getElementById("favSaying").innerHTML = "";
-    document.getElementById("species").innerHTML = "";
-    document.getElementById("gender").innerHTML = "";
-    document.getElementById("personality").innerHTML = "";
-    document.getElementById("hobby").innerHTML = "";
-    document.getElementById("favSong").innerHTML = "";
-    document.getElementById("birthday").innerHTML = "";
-    document.getElementById("index").innerHTML = "";
-    document.getElementById("version").innerHTML = "";
-    document.getElementById("favoriteCheck").onclick="";
-    let editFields = document.getElementsByClassName("editObjectField");
-
-    for(let i = 0; i < editFields.length; i++){
-        editFields[i].style.display = "inline";
-    }
+    changeViewDisplay("none");
+    //display the editable fields for updating an object
+    changeEditFields("inline");
+    changeInsertFields("inline");
 
     object_view.className = "objectViewOpen";
 }
 
+function changeEditFields(displaytype){
+    let editFields = document.getElementsByClassName("editObjectField");
+    for(let i = 0; i < editFields.length; i++){
+        editFields[i].style.display = displaytype;
+    }
+}
+
+//Change INSERT specific fields to be visible/non visible for the user
+function changeInsertFields(displaytype){
+    let insertFields = document.getElementsByClassName("insertObjectField");
+    for(let i = 0; i < insertFields.length; i++){
+        insertFields[i].style.display = displaytype;
+    }
+}
+
+//Disables the display of all non editable Object Fields.
+function changeViewDisplay(displaytype){
+    document.getElementById("villagerName").style.display = displaytype;
+    document.getElementById("catchphrase").style.display = displaytype;
+    document.getElementById("favSaying").style.display = displaytype;
+    document.getElementById("species").style.display = displaytype;
+    document.getElementById("gender").style.display = displaytype;
+    document.getElementById("personality").style.display = displaytype;
+    document.getElementById("hobby").style.display = displaytype;
+    document.getElementById("favSong").style.display = displaytype;
+    document.getElementById("birthday").style.display = displaytype;
+    document.getElementById("index").style.display = displaytype;
+    document.getElementById("version").style.display = displaytype;
+
+    if (displaytype == "none"){
+        document.getElementById("favoriteCheck").onclick="";
+    }
+    else{
+        document.getElementById("favoriteCheck").onclick = ()=>false;
+    }
+}
+
+function updateViewPicture(imgurl, currentImg){
+    document.getElementById(imgurl).src = URL.createObjectURL(currentImg.files[0]);
+}
 
 
 
